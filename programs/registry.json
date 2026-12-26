@@ -78,6 +78,15 @@
       },
       "other_verified_candidates": [
         {
+          "bytes": 45,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v32 fast path: caller must guarantee the supplied position has at least one legal move; same normalized 10x10 mailbox, ES=DS, DF=0; returns DI one byte past first legal square; no NO_MOVE result",
+          "sha256": "86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e",
+          "toolchain": "NASM 3.01; default and -Ox outputs byte-identical",
+          "verification": "720 legal-move positions and 19 directional/ray-length cases passed in the dependency-free 8086 subset emulator against the independent Othello rules oracle; no-move positions are explicitly excluded by profile precondition; GitHub Actions run 51949423962"
+        },
+        {
           "bytes": 424,
           "platform": "Linux x86-64",
           "format": "static ELF",
