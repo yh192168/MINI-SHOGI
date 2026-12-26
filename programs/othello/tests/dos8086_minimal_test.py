@@ -81,7 +81,7 @@ def mailbox(board: list[str], side: str) -> bytes:
 class ComOthello8086:
     """Small interpreter for the 8086 opcode subset used by compact candidates."""
 
-    def __init__(self, program: bytes, board: list[str], side: str, preloaded_direction: bool = False):
+    def __init__(self, program: bytes, board: list[str], side: str, preloaded_direction: bool = False, preloaded_scan_state: bool = False):
         self.mem = bytearray([0xA5]) * 0x10000
         self.mem[LOAD:LOAD + len(program)] = program
         self.mem[0:2] = b"\xcd\x20"  # DOS PSP's RET-to-INT-20h convention
@@ -91,11 +91,18 @@ class ComOthello8086:
         direction_offset = program.find(directions_bytes)
         if preloaded_direction and direction_offset < 0:
             raise AssertionError("preloaded Othello direction table signature not found")
-        # Poison all general registers. A preloaded-direction payload receives SI.
-        self.reg = [0xA55A, 0xC33C, 0x3CC3, 0x5AA5,
-                    0xFFFE, 0xF00D,
-                    LOAD + direction_offset if preloaded_direction else 0x9696,
-                    0x6969]
+        # Poison all general registers unless this payload's caller provides
+        # the documented starting scan state (AL=1, CX=100, DI=1000h).
+        self.reg = [
+            0xA501 if preloaded_scan_state else 0xA55A,
+            100 if preloaded_scan_state else 0xC33C,
+            0x3CC3,
+            0x5AA5,
+            0xFFFE,
+            0xF00D,
+            LOAD + direction_offset if preloaded_direction else 0x9696,
+            BOARD if preloaded_scan_state else 0x6969,
+        ]
         self.ip = LOAD
         self.zf = False
         self.sf = False
@@ -263,11 +270,11 @@ class ComOthello8086:
         return self.reg[7]
 
 
-def run(program: bytes, board: list[str], side: str, preloaded_direction: bool = False) -> int:
-    return ComOthello8086(program, board, side, preloaded_direction).run()
+def run(program: bytes, board: list[str], side: str, preloaded_direction: bool = False, preloaded_scan_state: bool = False) -> int:
+    return ComOthello8086(program, board, side, preloaded_direction, preloaded_scan_state).run()
 
 
-def main(filename: str, expected_size: int = 54, legal_only: bool = False, first_empty_legal: bool = False, preloaded_direction: bool = False) -> None:
+def main(filename: str, expected_size: int = 54, legal_only: bool = False, first_empty_legal: bool = False, preloaded_direction: bool = False, preloaded_scan_state: bool = False) -> None:
     program = Path(filename).read_bytes()
     if len(program) != expected_size:
         raise SystemExit(f"Othello COM size mismatch: {len(program)} bytes (expected {expected_size})")
@@ -296,7 +303,7 @@ def main(filename: str, expected_size: int = 54, legal_only: bool = False, first
                     board[(row + step * dr) * 8 + col + step * dc] = "O"
                 board[(row + (length + 1) * dr) * 8 + col + (length + 1) * dc] = "X"
             expected = BOARD + (row + 1) * 10 + col + 2
-            got = run(program, board, "X", preloaded_direction)
+            got = run(program, board, "X", preloaded_direction, preloaded_scan_state)
             if got != expected:
                 raise AssertionError(
                     f"ray {(dr, dc)} length {length}: expected DI={expected:#x}, got {got:#x}"
@@ -329,7 +336,7 @@ def main(filename: str, expected_size: int = 54, legal_only: bool = False, first
                 continue
 
             expected = BOARD + ((min(moves) // 8 + 1) * 10 + (min(moves) % 8) + 2) if moves else NO_MOVE
-            got = run(program, board, side, preloaded_direction)
+            got = run(program, board, side, preloaded_direction, preloaded_scan_state)
             if got != expected:
                 raise AssertionError(
                     f"seed={seed} turn={turn} side={side}: expected DI={expected:#x}, "
@@ -355,12 +362,13 @@ def main(filename: str, expected_size: int = 54, legal_only: bool = False, first
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3, 4):
-        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.COM [expected-bytes] [legal-only|first-empty-legal|first-empty-preloaded-direction]")
+        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.COM [expected-bytes] [legal-only|first-empty-legal|first-empty-preloaded-direction|preloaded-first-empty-scan]")
     expected_size = int(sys.argv[2]) if len(sys.argv) >= 3 else 54
     mode = sys.argv[3] if len(sys.argv) == 4 else ""
     legal_only = mode == "legal-only"
-    first_empty_legal = mode in ("first-empty-legal", "first-empty-preloaded-direction")
-    preloaded_direction = mode == "first-empty-preloaded-direction"
+    first_empty_legal = mode in ("first-empty-legal", "first-empty-preloaded-direction", "preloaded-first-empty-scan")
+    preloaded_direction = mode in ("first-empty-preloaded-direction", "preloaded-first-empty-scan")
+    preloaded_scan_state = mode == "preloaded-first-empty-scan"
     if mode and not (legal_only or first_empty_legal):
         raise SystemExit("unknown test mode: " + mode)
-    main(sys.argv[1], expected_size, legal_only, first_empty_legal, preloaded_direction)
+    main(sys.argv[1], expected_size, legal_only, first_empty_legal, preloaded_direction, preloaded_scan_state)
