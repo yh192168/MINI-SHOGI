@@ -1,4 +1,4 @@
-# Othello DOS COM size optimization log — v21 to v29
+# Othello DOS COM size optimization log — v21 to v30
 
 All measurements below use NASM 3.01, `nasm -f bin`, a flat 8086 DOS COM image with `org 100h`, and the complete assembled code+data image. Default and `-Ox` outputs are identical for the passing candidates.
 
@@ -32,7 +32,7 @@ v23 adds one `INC BX` immediately after reading the adjacent cell. This converts
 
 The mailbox at DS:1000h is 10×10. The playable 8×8 cells are surrounded by a sentinel border. Tags are empty=1, own=0, opponent=80h, border=2. The caller supplies ES=DS and DF=0. The program returns DI as the address one byte after the first legal square; 1064h represents no available move. The caller must test the other side to distinguish a forced pass from a finished game.
 
-The program chooses the first legal square in row-major order. It does not apply the flips, manage a full match, read an external board file, or render a user interface. The 48-byte v19 payload is smaller but relies on caller-preloaded registers and is not a standalone COM executable. The 57-byte v23 image is the current smallest verified standalone DOS COM candidate in this repository; it is not a Guinness-certified record.
+The program chooses the first legal square in row-major order. It does not apply the flips, manage a full match, read an external board file, or render a user interface. The 48-byte v19 payload is smaller but relies on caller-preloaded registers and is not a standalone COM executable. The 47-byte v30 image is the current smallest verified standalone DOS COM candidate in this repository; it is not a Guinness-certified record.
 
 ## Repository publication
 
@@ -52,7 +52,8 @@ All six files are standalone flat DOS COM binaries and retain the same caller co
 | v26 | 52 | `b2d07290a8dcef52e433dbf09fa4bcd180c1f32367f96b02e3a050961ba00541` | PASS; scan starts after known border byte |
 | v27 | 51 | `974570a304a8e679115660e4e6513ed5a60a2847125d7418a2e97fe2fe04d60a` | PASS; BX-based ray pointer |
 | v28 | 50 | `65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6` | PASS; first neighbor compared in memory |
-| v29 | **49** | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` | PASS; direct memory compares throughout ray walk |
+| v29 | 49 | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` | PASS; direct memory compares throughout ray walk |
+| v30 | **47** | `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b` | PASS; direct flag routing removes the advance jump |
 
 ### v25–v29 reductions
 
@@ -62,3 +63,17 @@ All six files are standalone flat DOS COM binaries and retain the same caller co
 - v29 uses `CMP byte [BX],0` for each subsequent ray cell, replacing `MOV AL,[BX` + `TEST AL,AL` with one direct memory compare. The sign and zero flags preserve the opponent/own/empty branch logic.
 
 The v26 and v28 source files remain as separately measured checkpoints; v29 is the smallest passing standalone COM candidate currently in this series. GitHub Actions run [51945406808](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51945406808) passed both NASM modes, all 737 game positions, and all 19 directional cases for each candidate.
+
+
+### v30 — 47 bytes
+
+v30 rearranges the loop so both routes to the next direction are short conditional branches. A candidate whose first adjacent cell is not an opponent branches directly to `.ray_dir`. While walking a ray, the compare with zero sets flags that encode the cell type: negative (opponent) loops, zero (own) returns a legal move, and positive (empty or border) branches directly to the next direction. The intermediate `.advance` label and its unconditional jump are removed.
+
+- Complete COM image: 47 bytes.
+- SHA-256: `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b`.
+- NASM 3.01 default and `-Ox`: identical bytes.
+- Both outputs passed 737 seeded game positions and 19 directional/ray-length cases.
+- GitHub Actions: [51945945834](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51945945834).
+- Caller contract unchanged from v24: ES=DS, DF=0, normalized 10×10 mailbox at DS:1000h; DI points one byte past the selected move or 1064h when no move exists.
+
+This is the current verified standalone DOS COM minimum in this repository; it is not a Guinness-certified record.
