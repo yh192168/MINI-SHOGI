@@ -1,12 +1,16 @@
 # Othello / Reversi
 
-Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate is **54 bytes** (v24; requires ES=DS and DF=0), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. None is a complete interactive game or a Guinness-recognized record.
+Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate is **49 bytes** (v29; requires ES=DS and DF=0; v24 was 54 bytes), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. None is a complete interactive game or a Guinness-recognized record.
 
 ## Minimum-size candidates
 
 | Candidate | Bytes | Contract | SHA-256 |
 |---|---:|---|---|
-| DOS 8086 COM v24 | **54** | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f` |
+| DOS 8086 COM v29 | **49** | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` |
+| DOS 8086 COM v28 | 50 | Standalone COM; same 8086 mailbox contract; direct memory comparisons | `65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6` |
+| DOS 8086 COM v27 | 51 | Standalone COM; same 8086 mailbox contract; BX-based ray pointer | `974570a304a8e679115660e4e6513ed5a60a2847125d7418a2e97fe2fe04d60a` |
+| DOS 8086 COM v25 | 52 | Standalone COM; same 8086 mailbox contract; INC-zero-flag terminator | `62aba238054bc0418ec2b1e7bb920716756c2488c99a364be470e3ac600085b9` |
+| DOS 8086 COM v24 | 54 | Standalone COM baseline; same 8086 mailbox contract | `3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f` |
 | DOS 8086 COM v23 | 57 | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `a9dace255df585b3bc54e92a8198babebb5804fd81037aa83124f2b85ade4b1c` |
 | DOS 8086 COM v21 | 58 | Standalone COM; DF=0; SCASB scan; DI returns legal mailbox address | `fe3ed41276ac3883af31ea4866fc92aa32f62968fd7de2733a0a71168d0e8021` |
 | DOS 8086 COM v22 | 56 | Failed experiment; biased step breaks rays longer than one opponent disc | `853bf0a0030427f06fb31f1c521458bcc6c46703141ce4a2fd67c4370a6d0680` |
@@ -24,11 +28,11 @@ Status: readable reference engine plus independently tested size candidates. The
 | Linux x86-64 compact binary selector | **424** | Static ELF; 16-byte two-bitboard input; one-byte move/PASS/END output; 8-byte direction-descriptor table | `4d11525c61cfe708fabe964499d43091b5a59e27f4bfe4967170cb6d20d5e3d2` |
 | Original Linux text protocol | 1,000 | Static ELF; 64 ASCII cells plus side; coordinate/PASS/END output | `a7dba9c91aad64357550a2bbab638dea5cdab81d41bec8e5c0559b737cd3f6ba` |
 
-The 57-byte v23 candidate uses Intel 8086 instructions only, a flat DOS COM image, no runtime library, and a caller-supplied RAM board. It requires ES=DS and DF=0. The caller places a normalized 10×10 mailbox at DS:1000h with empty=1, current player=0, opponent=0x80, and border=2. The program scans the mailbox in row-major order and checks all eight rays. DI returns the address one byte past the first legal square; if no legal move exists, DI reaches 1064h, one byte beyond the mailbox. The caller converts that pointer to the selected square and queries the opposite side when it needs to distinguish PASS from END. The program does not write a move to DS:1200h, apply flips, retain match history, or render the board.
+The 49-byte v29 candidate uses Intel 8086 instructions only, a flat DOS COM image, no runtime library, and a caller-supplied RAM board. It requires ES=DS and DF=0. The caller places a normalized 10×10 mailbox at DS:1000h with empty=1, current player=0, opponent=0x80, and border=2. The program scans the mailbox in row-major order and checks all eight rays. DI returns the address one byte past the first legal square; if no legal move exists, DI reaches 1064h, one byte beyond the mailbox. The caller converts that pointer to the selected square and queries the opposite side when it needs to distinguish PASS from END. The program does not write a move to DS:1200h, apply flips, retain match history, or render the board.
 
 The 58-byte v17 and v21 candidates remain independently verified alternatives. The 56-byte v22 candidate is retained only as a failed experiment. The 115-byte v2 candidate is larger, but preserves a more informative interface: board cells empty=0, current player=1, opponent=2, border=0x0F; output 0–63 is a move, 64 PASS, 65 END. This is the smallest currently verified DOS candidate with explicit PASS/END differentiation.
 
-The 424-byte Linux ELF and DOS COM candidates use different architectures, executable formats, input representations, and calling conventions. Their byte counts are not a like-for-like ranking. The 58-byte v17 candidate is also not a directly comparable version of the Shogi 145-byte COM: Shogi emits pseudo-legal move pairs, while this Othello program returns one fully legal move index or NO_MOVE from a differently encoded board.
+The 424-byte Linux ELF and DOS COM candidates use different architectures, executable formats, input representations, and calling conventions. Their byte counts are not a like-for-like ranking. The 49-byte v29 candidate is not directly comparable to the Shogi RAM-input generator of the Shogi 145-byte COM: Shogi emits pseudo-legal move pairs, while this Othello program returns one fully legal move index or NO_MOVE from a differently encoded board.
 
 ## Behavior
 
@@ -40,15 +44,16 @@ The DOS COM profiles are position selectors only. They do not flip discs, retain
 
 ## Verification
 
-- Linux binary selector: independent Python oracle passed 737 positions; the 481-byte image has no undefined symbols and is built as a one-segment static ELF.
+- Linux binary selector: independent Python oracle passed 737 positions; the 424-byte image has no undefined symbols and is built as a one-segment static ELF.
 - DOS v1/v2 full-result profiles: 737 deterministic game-position checks and 19 explicit direction/ray-length cases passed.
 - DOS v3–v5 narrowed profiles: 737 game-position checks and 19 directional cases passed.
 - DOS v6–v10 mailbox-offset profiles: 711 game-position checks and 19 directional cases passed.
-- DOS v21 and v23 SCASB profiles: 737 game-position checks and 19 directional cases passed; v22 is intentionally recorded as a failed experiment. These profiles stop after the first NO_MOVE result if the other side also has no move; they therefore do not make the second terminal-side query used by the PASS/END profiles.
+- DOS v21 and v23 SCASB profiles: 737 game-position checks and 19 directional cases passed; v22 is intentionally recorded as a failed experiment.
+- DOS v24–v29 size series: NASM default and `-Ox` images are byte-identical; each verified candidate passed 737 game-position checks and 19 directional/ray-length cases in the standard-library 8086 emulator. v29 is 49 bytes. These profiles stop after the first NO_MOVE result if the other side also has no move; they therefore do not make the second terminal-side query used by the PASS/END profiles.
 - For all recorded DOS revisions, NASM 3.01 default and `-Ox` builds produced identical sizes and hashes.
 - The complete DOS COM file size includes executable code and embedded data. The Python test harness and Unicorn emulator are not part of the measured image.
 
 This repository does not claim an official Guinness record. See [the binary protocol](SPEC-BINARY.md), [the DOS COM contract](dos8086/README.md), and the [chronological optimization log](DEVELOPMENT-LOG.md).
 
 
-The v24 54-byte image is the current verified standalone DOS COM minimum in this experiment series. Default and NASM `-Ox` builds are byte-identical and both pass 737 deterministic game positions plus 19 directional-ray cases. The v24 profile retains the same caller contract as v23; only the direction-loop termination strategy changes.
+The v29 49-byte image is the current verified standalone DOS COM minimum in this experiment series; v24 remains the 54-byte baseline. Default and NASM `-Ox` builds are byte-identical and both pass 737 deterministic game positions plus 19 directional-ray cases. The v24 profile retains the same caller contract as v23; only the direction-loop termination strategy changes.
