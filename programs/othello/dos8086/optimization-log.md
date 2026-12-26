@@ -60,9 +60,9 @@ All six files are standalone flat DOS COM binaries and retain the same caller co
 - v25 reuses the zero flag created by `INC BX` to recognize the `-1` table terminator. This removes an explicit comparison against the prior scan marker.
 - v27 keeps the signed ray delta in BP and the advancing ray pointer in BX. The 8086 `[BX]` addressing form is shorter than the `[BP]` form, which requires a displacement byte.
 - v28 compares the first adjacent cell using `CMP byte [BX],0x80`, avoiding an intermediate `MOV AL` and `TEST AL,AL`. The direction order puts east immediately before the `-1` terminator; this leaves AL=1 for the next `SCASB` scan.
-- v29 uses `CMP byte [BX],0` for each subsequent ray cell, replacing `MOV AL,[BX` + `TEST AL,AL` with one direct memory compare. The sign and zero flags preserve the opponent/own/empty branch logic.
+- v29 uses `CMP byte [BX],0` for each subsequent ray cell, replacing `MOV AL,[BX]` + `TEST AL,AL` with one direct memory compare. The sign and zero flags preserve the opponent/own/empty branch logic.
 
-The v26 and v28 source files remain as separately measured checkpoints; v29 is the smallest passing standalone COM candidate currently in this series. GitHub Actions run [51945406808](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51945406808) passed both NASM modes, all 737 game positions, and all 19 directional cases for each candidate.
+The v26 and v28 source files remain as separately measured checkpoints; v30 is the smallest passing standalone COM candidate currently in this series. GitHub Actions run [51945945834](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51945945834) passed both NASM modes, all 737 game positions, and all 19 directional cases for each candidate.
 
 
 ### v30 — 47 bytes
