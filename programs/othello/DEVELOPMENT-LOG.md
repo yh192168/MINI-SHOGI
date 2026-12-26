@@ -153,3 +153,15 @@ These candidates use an output contract that trades result information for fewer
 - Independent Python oracle: 737 positions passed; no undefined external symbols.
 - The same 424-byte result was produced both with and without `-fno-jump-tables`.
 - Reproduce with `make -C programs othello-binary-size` or run the complete compiler/kernel comparison with `sh programs/othello/bench/measure-linux-binary.sh`.
+
+
+## DOS 8086 v37 inline fall-through fragment — verified 30 bytes
+
+- Source: `dos8086/othello_movegen_v37.asm`; builder: `dos8086/build-fallthrough-fragment.sh`.
+- Optimization: remove v36's one-byte near `RET` by changing the calling convention. The eight-byte direction table is moved to blob offset 0 and the entry point is offset 8. On success, control falls through to the caller's continuation immediately after the blob.
+- Measured size: **30 bytes**, including the direction table. This is an inline code fragment, not a callable routine and not a standalone DOS COM.
+- Caller contract: AL=1, CX=100, DI=1000h, SI=blob base, ES=DS, DF=0; caller jumps to offset 8. The first row-major empty square must already be legal. No NO_MOVE/PASS/END or fallback result exists. Caller setup and continuation are excluded from the blob size.
+- SHA-256: `7ee2f20d24d0d8e1d8735bbcf97a2a70de0f8f397f1d14940c2b11108c42f5a2`.
+- Verification: NASM default and `-Ox` outputs were byte-identical; both passed 146 seeded positions satisfying the first-empty-is-legal precondition and 19 directional/ray-length cases in the standard-library 8086 subset emulator.
+- GitHub Actions: [v24–v37 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51953748439).
+- Scope note: v37 is one byte smaller than v36 only because it is a fall-through fragment rather than a callable payload. v36 remains the smallest verified callable payload (31 bytes); v30 remains the smallest verified standalone COM with NO_MOVE handling (47 bytes).
