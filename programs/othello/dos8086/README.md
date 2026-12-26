@@ -134,3 +134,18 @@ The original 54-byte v24 program was further reduced without changing its caller
 - Rebuild the current minimum with `sh programs/othello/dos8086/build.sh`; it emits `othello-v29.com` and rejects any size other than 49 bytes.
 
 The v24 source remains in the repository as the 54-byte baseline; v25–v29 preserve its DOS COM execution contract. These remain position selectors, not complete interactive Othello games, and no Guinness record is claimed.
+
+
+## v30 — 47-byte standalone COM
+
+v30 reduces the verified v29 image from 49 to **47 bytes** while preserving the exact caller contract.
+
+- Source: `othello_movegen_v30.asm`.
+- SHA-256: `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b`.
+- The first adjacent-cell compare branches directly to the next direction if the cell is not an opponent.
+- During the ray walk, the flags distinguish the three tags: negative = opponent (continue ray), zero = own (legal move; return), positive = empty or border (try next direction).
+- This removes the intermediate advance label and its unconditional jump back to the direction loop.
+- NASM default and `-Ox` outputs are byte-identical.
+- Verification: 737 game positions and 19 directional/ray-length cases passed for both outputs.
+- GitHub Actions: [v24–v30 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51945945834).
+- Build the current minimum with `sh programs/othello/dos8086/build.sh`; expected output is 47 bytes.
