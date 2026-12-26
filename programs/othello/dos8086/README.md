@@ -227,3 +227,17 @@ v34 uses the combined `[DI+BP]` addressing form for ray reads and keeps the curr
 - GitHub Actions: [v24–v34 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51950870001).
 
 v33 remains the simpler 42-byte implementation with fewer caller segment assumptions. v34 is retained as a measured same-size alternative.
+
+
+## v35 — 39-byte caller-prepared payload
+
+v35 removes the 3-byte `MOV SI,directions` initialization from v33. The caller must preload SI with the offset of the `directions` table embedded at the end of the payload before transferring control to the entry point.
+
+- Source: `othello_movegen_v35.asm`.
+- Size: **39 bytes**; SHA-256: `d397c5ad2c1f3be4db992760cfe516e0d7fc54b45f22d66e6d905b5b111c80a0`.
+- Preconditions: SI points to `directions`; DS:1000h is the normalized mailbox; ES=DS; DF=0; the first empty square encountered by SCASB is legal.
+- Result: DI points one byte past the first empty square; no NO_MOVE or fallback behavior.
+- Tests: 146 first-empty-legal positions and 19 directional/ray cases passed for both NASM default and `-Ox`.
+- GitHub Actions: [v24–v35 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51951549434).
+
+This is **not a standalone DOS COM executable**. The 39-byte figure excludes the caller-side SI setup and wrapper. Use v33 for a standalone COM with the same first-empty-legal condition, or v30/v32 for broader standalone contracts.
