@@ -250,7 +250,7 @@ def run(program: bytes, board: list[str], side: str) -> int:
     return ComOthello8086(program, board, side).run()
 
 
-def main(filename: str, expected_size: int = 54) -> None:
+def main(filename: str, expected_size: int = 54, legal_only: bool = False) -> None:
     program = Path(filename).read_bytes()
     if len(program) != expected_size:
         raise SystemExit(f"Othello COM size mismatch: {len(program)} bytes (expected {expected_size})")
@@ -284,6 +284,13 @@ def main(filename: str, expected_size: int = 54) -> None:
         board, side = initial(), "X"
         for turn in range(130):
             moves = legal(board, side)
+            if legal_only and not moves:
+                other = "O" if side == "X" else "X"
+                if not legal(board, other):
+                    break
+                side = other
+                continue
+
             expected = BOARD + ((min(moves) // 8 + 1) * 10 + (min(moves) % 8) + 2) if moves else NO_MOVE
             got = run(program, board, side)
             if got != expected:
@@ -310,7 +317,8 @@ def main(filename: str, expected_size: int = 54) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.COM [expected-bytes]")
-    expected_size = int(sys.argv[2]) if len(sys.argv) == 3 else 54
-    main(sys.argv[1], expected_size)
+    if len(sys.argv) not in (2, 3, 4):
+        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.COM [expected-bytes] [legal-only]")
+    expected_size = int(sys.argv[2]) if len(sys.argv) >= 3 else 54
+    legal_only = len(sys.argv) == 4 and sys.argv[3] == "legal-only"
+    main(sys.argv[1], expected_size, legal_only)
