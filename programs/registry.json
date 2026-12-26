@@ -65,14 +65,14 @@
       "spec": "programs/othello/SPEC.md",
       "path": "programs/othello",
       "verified_candidate": {
-        "bytes": 54,
+        "bytes": 49,
         "platform": "Intel 8086 real mode / DOS COM",
         "format": "flat DOS COM",
-        "profile": "caller-supplied Othello mailbox position-to-first-legal-move selector; PASS/END distinguished by caller",
-        "sha256": "3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f",
+        "profile": "caller-supplied normalized Othello 10x10 mailbox; first legal move selector",
+        "sha256": "856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4",
         "toolchain": "NASM 3.01; default and -Ox output identical",
-        "verification": "737 deterministic game positions and 19 directional/ray-length cases passed in 16-bit Unicorn emulation; GitHub Actions run 51868583241",
-        "preconditions": "ES=DS, DF=0; normalized 10x10 mailbox at DS:1000h",
+        "verification": "737 deterministic game positions and 19 directional/ray-length cases passed in dependency-free Python 8086 subset emulator against independent Othello rules oracle; GitHub Actions run 51945406808",
+        "preconditions": "ES=DS, DF=0; normalized 10x10 mailbox at DS:1000h; empty=1, own=0, opponent=0x80, border=2",
         "result": "DI points one byte past first legal square; 1064h means NO_MOVE",
         "scope": "Position selector only; does not apply flips, retain match history, or render a game"
       },
@@ -122,6 +122,35 @@
           "profile": "previous 16-byte binary bitboard input; one-byte move/PASS/END output; -fno-jump-tables",
           "sha256": "6b6ee0ed10da907cd9749bca2d0d855e7529d343909316b2400c7c3c79c2686e",
           "verification": "737-position independent Python differential oracle; superseded by 424-byte direction-table profile"
+        },
+        {
+          "bytes": 54,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v24 baseline; same normalized mailbox and DI result contract",
+          "sha256": "3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f",
+          "verification": "737 deterministic game positions and 19 directional/ray-length cases; superseded by smaller v29"
+        },
+        {
+          "bytes": 52,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v25 INC-zero-flag direction-table sentinel; same mailbox/result contract",
+          "sha256": "62aba238054bc0418ec2b1e7bb920716756c2488c99a364be470e3ac600085b9"
+        },
+        {
+          "bytes": 51,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v27 BX-based ray pointer; same mailbox/result contract",
+          "sha256": "974570a304a8e679115660e4e6513ed5a60a2847125d7418a2e97fe2fe04d60a"
+        },
+        {
+          "bytes": 50,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v28 direct memory comparison of first adjacent cell; same mailbox/result contract",
+          "sha256": "65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6"
         }
       ]
     },
