@@ -39,5 +39,5 @@ printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24, v25, v26
 if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com
 elif command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com
+    shasum -a 256 "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com
 fi
