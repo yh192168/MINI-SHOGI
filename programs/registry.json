@@ -71,7 +71,7 @@
         "profile": "caller-supplied normalized Othello 10x10 mailbox; first legal move selector",
         "sha256": "25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b",
         "toolchain": "NASM 3.01; flat COM; default and -Ox outputs byte-identical",
-        "verification": "737 deterministic game positions and 19 directional/ray-length cases passed for NASM default and -Ox builds using dependency-free Python 8086 subset emulator and independent Othello rules oracle; GitHub Actions run 51947348776",
+        "verification": "737 deterministic game positions and 19 directional/ray-length cases passed for NASM default and -Ox builds using dependency-free Python 8086 subset emulator and independent Othello rules oracle; GitHub Actions run 51947604561",
         "preconditions": "ES=DS, DF=0; normalized 10x10 mailbox at DS:1000h; empty=1, own=0, opponent=0x80, border=2",
         "result": "DI points one byte past first legal square; 1064h means NO_MOVE",
         "scope": "Position selector only; does not apply flips, retain match history, or render a game"
