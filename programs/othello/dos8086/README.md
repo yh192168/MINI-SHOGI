@@ -256,4 +256,17 @@ v36 removes the initial setup of AL, CX, and DI from v35. The caller prepares AL
 - Build: `sh programs/othello/dos8086/build-register-preloaded.sh`.
 
 This is a callable code payload rather than a standalone DOS COM. The 31-byte count excludes the caller's register-preparation instructions.
-\n\n## v37 — 30-byte inline fall-through fragment (verification pending)\n\n- Source: `othello_movegen_v37.asm`.\n- Size target: **30 bytes**, including the eight-byte direction table.\n- Layout: direction table at blob offset 0; entry point at offset 8.\n- Caller preloads AL=1, CX=100, DI=1000h, SI=blob base; ES=DS; DF=0, then jumps to offset 8.\n- The first row-major empty square must already be legal. The fragment has no fallback, NO_MOVE, PASS, or END result.\n- On success, execution falls through to the instruction immediately following the blob, with DI one byte past the selected square.\n- It is neither a standalone DOS COM nor a callable routine. The caller must arrange executable placement and continuation; those bytes and setup instructions are excluded from the fragment size.\n- Build: `sh programs/othello/dos8086/build-fallthrough-fragment.sh`.\n\nv37 removes v36's one-byte RET by changing the calling convention. It is therefore a separate inline-fragment profile, not a functionally interchangeable smaller v36. The v36 31-byte callable payload and v30 47-byte standalone COM remain available.\n
+
+
+## v37 — 30-byte inline fall-through fragment (verification pending)
+
+- Source: `othello_movegen_v37.asm`.
+- Size target: **30 bytes**, including the eight-byte direction table.
+- Layout: direction table at blob offset 0; entry point at offset 8.
+- Caller preloads AL=1, CX=100, DI=1000h, SI=blob base; ES=DS; DF=0, then jumps to offset 8.
+- The first row-major empty square must already be legal. The fragment has no fallback, NO_MOVE, PASS, or END result.
+- On success, execution falls through to the instruction immediately following the blob, with DI one byte past the selected square.
+- It is neither a standalone DOS COM nor a callable routine. The caller must arrange executable placement and continuation; those bytes and setup instructions are excluded from the fragment size.
+- Build: `sh programs/othello/dos8086/build-fallthrough-fragment.sh`.
+
+v37 removes v36's one-byte RET by changing the calling convention. It is therefore a separate inline-fragment profile, not a functionally interchangeable smaller v36. The v36 31-byte callable payload and v30 47-byte standalone COM remain available.
