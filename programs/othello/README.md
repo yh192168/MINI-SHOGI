@@ -8,6 +8,7 @@ Status: readable reference engine plus independently tested size candidates. The
 |---|---:|---|---|
 | DOS 8086 COM v30 | **47** | Standalone COM; ES=DS, DF=0; same 10×10 mailbox contract; flag-directed loop | `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b` |
 | DOS 8086 COM v33 | **42** | First empty square found in row-major scan must itself be legal; no fallback/no NO_MOVE; ES=DS, DF=0 | `7a236eb0826cdf2dad6253b4329e97540df13b2336d96d23a669ede2a312a177` |
+| DOS 8086 COM v34 | 42 | Same first-empty-legal precondition; direct `[DI+BP]` accesses; requires SS=DS | `2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770` |
 | DOS 8086 COM v32 | 45 | Caller guarantees at least one legal move; no NO_MOVE result; same 10×10 mailbox, ES=DS, DF=0 | `86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e` |
 | DOS 8086 COM v31 | 47 | Same-size alternative; TEST-based opponent check | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | DOS 8086 COM v29 | 49 | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` |
@@ -90,3 +91,12 @@ v33 removes the direction-table terminator and the fallback to the next empty sq
 - GitHub Actions: [v24–v33 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51950236874).
 
 Build this specialized profile with `nasm -f bin -o othello-v33.com programs/othello/dos8086/othello_movegen_v33.asm`. The normal 47-byte v30 and 45-byte v32 profiles remain available for their broader contracts.
+
+
+### v34 — same-size alternate (42 bytes)
+
+v34 reads mailbox cells through `[DI+BP]` instead of forming an absolute ray pointer in BX. On a normal DOS COM entry, SS=DS, so this addressing form reaches the same mailbox. It remains **42 bytes**, tied with v33, and adds SS=DS as an explicit precondition. It does not replace v33.
+
+- SHA-256: `2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770`.
+- Verification: 146 first-empty-legal game positions and 19 ray cases passed for NASM default and `-Ox`.
+- GitHub Actions: [v24–v34 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51950870001).
