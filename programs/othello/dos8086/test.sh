@@ -19,8 +19,8 @@ command -v python3 >/dev/null 2>&1 || {
     exit 1
 }
 
-# Keep v24 as the reproducible 54-byte baseline and test v25 against the
-# identical caller contract and independent rules oracle.
+# Keep v24/v25 as historical checkpoints and test v26 against the same
+# caller contract and independent rules oracle.
 for version in 24 25 26; do
     nasm -f bin -o "$TMP/v$version.com" "$HERE/othello_movegen_v$version.asm"
     nasm -Ox -f bin -o "$TMP/v$version-ox.com" "$HERE/othello_movegen_v$version.asm"
