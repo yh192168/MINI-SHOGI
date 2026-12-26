@@ -10,7 +10,8 @@ Status: readable reference engine plus independently tested size candidates. The
 | DOS 8086 COM v33 | **42** | First empty square found in row-major scan must itself be legal; no fallback/no NO_MOVE; ES=DS, DF=0 | `7a236eb0826cdf2dad6253b4329e97540df13b2336d96d23a669ede2a312a177` |
 | DOS 8086 COM v34 | 42 | Same first-empty-legal precondition; direct `[DI+BP]` accesses; requires SS=DS | `2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770` |
 | DOS 8086 payload v35 | **39** | Not standalone; caller preloads SI with embedded direction table; first empty square must be legal | `d397c5ad2c1f3be4db992760cfe516e0d7fc54b45f22d66e6d905b5b111c80a0` |
-| DOS 8086 inline fragment v37 | **30** | Not callable; caller preloads AL/CX/DI/SI, jumps to offset 8; falls through after blob; first empty square must be legal | pending CI hash |\n| DOS 8086 payload v36 | 31 | Callable raw payload; caller preloads AL/CX/DI/SI; first empty square must be legal | `b2c4bec30a2190a36c54084df540105ccc49c05ef7db3c93cccd37091bb2fe9f` |
+| DOS 8086 inline fragment v37 | **30** | Not callable; caller preloads AL/CX/DI/SI, jumps to offset 8; falls through after blob; first empty square must be legal | pending CI hash |
+| DOS 8086 payload v36 | 31 | Callable raw payload; caller preloads AL/CX/DI/SI; first empty square must be legal | `b2c4bec30a2190a36c54084df540105ccc49d05ef7db3c93cccd37091bb2fe9f` |
 | DOS 8086 COM v32 | 45 | Caller guarantees at least one legal move; no NO_MOVE result; same 10×10 mailbox, ES=DS, DF=0 | `86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e` |
 | DOS 8086 COM v31 | 47 | Same-size alternative; TEST-based opponent check | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | DOS 8086 COM v29 | 49 | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` |
@@ -131,4 +132,17 @@ v36 removes the initial scan-state setup from v35. The caller prepares all four 
 - Reproduce with `sh programs/othello/dos8086/build-register-preloaded.sh`.
 
 The 31-byte figure excludes caller code that sets AL, CX, DI, and SI. It is a callable payload, not a standalone COM executable, and is not comparable with v30/v32/v33 standalone images.
-\n\n## v37 — 30-byte inline fall-through fragment\n\nv37 removes v36's one-byte near RET by changing the calling convention: it is an inline code fragment, not a callable routine. The eight-byte direction table is placed before the entry point. The caller jumps to offset 8, preloads AL=1, CX=100, DI=1000h, SI=blob base, ES=DS, and DF=0, and execution falls through to the byte immediately after the blob when the first row-major empty square is confirmed legal.\n\n- Source: `dos8086/othello_movegen_v37.asm`.\n- Size: **30 bytes** including the eight-byte direction table.\n- First empty square must be legal; no NO_MOVE, PASS, END, or invalid-position result.\n- The caller must provide executable placement and the continuation immediately after the blob. Caller setup and continuation code are excluded from the 30-byte count.\n- Builder: `sh programs/othello/dos8086/build-fallthrough-fragment.sh`.\n- Verification is pending the v24–v37 GitHub Actions run; do not treat the size as verified until that run passes.\n\nv37 is a smaller *inline fragment* than v36's callable payload, not a replacement for it. v36 remains the smallest verified callable payload and v30 remains the 47-byte standalone COM.\n
+
+
+## v37 — 30-byte inline fall-through fragment
+
+v37 removes v36's one-byte near RET by changing the calling convention: it is an inline code fragment, not a callable routine. The eight-byte direction table is placed before the entry point. The caller jumps to offset 8, preloads AL=1, CX=100, DI=1000h, SI=blob base, ES=DS, and DF=0, and execution falls through to the byte immediately after the blob when the first row-major empty square is confirmed legal.
+
+- Source: `dos8086/othello_movegen_v37.asm`.
+- Size: **30 bytes** including the eight-byte direction table.
+- First empty square must be legal; no NO_MOVE, PASS, END, or invalid-position result.
+- The caller must provide executable placement and the continuation immediately after the blob. Caller setup and continuation code are excluded from the 30-byte count.
+- Builder: `sh programs/othello/dos8086/build-fallthrough-fragment.sh`.
+- Verification is pending the v24–v37 GitHub Actions run; do not treat the size as verified until that run passes.
+
+v37 is a smaller *inline fragment* than v36's callable payload, not a replacement for it. v36 remains the smallest verified callable payload and v30 remains the 47-byte standalone COM.
