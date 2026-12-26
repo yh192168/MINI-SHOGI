@@ -19,7 +19,7 @@ command -v python3 >/dev/null 2>&1 || {
     exit 1
 }
 
-# Keep v24/v25 as historical checkpoints and test v26 against the same
+# Keep v24-v29 as historical checkpoints and test v30 against the same
 # caller contract and independent rules oracle.
 for version in 24 25 26 27 28 29 30 31; do
     nasm -f bin -o "$TMP/v$version.com" "$HERE/othello_movegen_v$version.asm"
