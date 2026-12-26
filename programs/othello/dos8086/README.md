@@ -204,4 +204,13 @@ v33 removes the direction-table terminator and the fallback to another empty squ
 - Tests: 146 seeded game positions satisfying the precondition and 19 directional/ray-length cases passed for both NASM default and `-Ox` builds in the standard-library 8086 subset emulator.
 - GitHub Actions: [v24–v33 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51950236874).
 
+### v34 — same-size SS=DS variant
+
+v34 uses direct `[DI+BP]` operands and keeps the ray step in BX. It also measures **42 bytes**, so it ties v33 rather than improving the minimum. Unlike v33, it explicitly requires SS=DS for those memory operands.
+
+- SHA-256: `2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770`.
+- The same 146 first-empty-legal game positions and 19 directional/ray cases passed for NASM default and `-Ox`.
+- GitHub Actions: [v24–v34 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51950870001).
+- This is a same-size alternative, not a replacement for the 42-byte v33 profile.
+
 This is a specialized minimum-size profile. Use v30 (47 bytes) when the caller needs a NO_MOVE result, or v32 (45 bytes) when only the existence of some legal move is guaranteed.
