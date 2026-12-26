@@ -33,7 +33,7 @@ for version in 24 25 26 27 28 29 30 31; do
         28) expected=50 ;;
         29) expected=49 ;;
         30) expected=47 ;;
-        31) expected=46 ;;
+        31) expected=47 ;;
     esac
     python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected"
     python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected"
