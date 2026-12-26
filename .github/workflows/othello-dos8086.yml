@@ -1,195 +1,45 @@
-name: Othello DOS COM 8086 candidate
+name: Othello DOS COM v24 — minimal toolchain
 
 on:
   push:
+    branches: [main]
     paths:
       - "programs/othello/dos8086/**"
-      - "programs/othello/tests/dos8086_test.py"
+      - "programs/othello/tests/dos8086_minimal_test.py"
       - ".github/workflows/othello-dos8086.yml"
   pull_request:
     paths:
       - "programs/othello/dos8086/**"
-      - "programs/othello/tests/dos8086_test.py"
+      - "programs/othello/tests/dos8086_minimal_test.py"
       - ".github/workflows/othello-dos8086.yml"
 
 permissions:
   contents: read
 
 jobs:
-  assemble-test-measure:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install NASM
+      - name: Install the only assembler
         run: |
           sudo apt-get update
           sudo apt-get install -y nasm
           nasm -v
-      - name: Install 16-bit emulator
+      - name: Build and verify with standard-library Python only
         run: |
-          python3 -m venv build/venv
-          build/venv/bin/python -m pip install --upgrade pip
-          build/venv/bin/python -m pip install unicorn
-      - name: Assemble DOS COM
-        run: |
-          mkdir -p build
-          nasm -f bin -o build/othello-8086.com programs/othello/dos8086/othello_movegen.asm
-          nasm -Ox -f bin -o build/othello-8086-opt.com programs/othello/dos8086/othello_movegen.asm
-          nasm -f bin -o build/othello-8086-v2.com programs/othello/dos8086/othello_movegen_v2.asm
-          nasm -Ox -f bin -o build/othello-8086-v2-opt.com programs/othello/dos8086/othello_movegen_v2.asm
-          nasm -f bin -o build/othello-8086-v3.com programs/othello/dos8086/othello_movegen_v3.asm
-          nasm -Ox -f bin -o build/othello-8086-v3-opt.com programs/othello/dos8086/othello_movegen_v3.asm
-          nasm -f bin -o build/othello-8086-v4.com programs/othello/dos8086/othello_movegen_v4.asm
-          nasm -Ox -f bin -o build/othello-8086-v4-opt.com programs/othello/dos8086/othello_movegen_v4.asm
-          nasm -f bin -o build/othello-8086-v5.com programs/othello/dos8086/othello_movegen_v5.asm
-          nasm -Ox -f bin -o build/othello-8086-v5-opt.com programs/othello/dos8086/othello_movegen_v5.asm
-          nasm -f bin -o build/othello-8086-v6.com programs/othello/dos8086/othello_movegen_v6.asm
-          nasm -Ox -f bin -o build/othello-8086-v6-opt.com programs/othello/dos8086/othello_movegen_v6.asm
-          nasm -f bin -o build/othello-8086-v7.com programs/othello/dos8086/othello_movegen_v7.asm
-          nasm -Ox -f bin -o build/othello-8086-v7-opt.com programs/othello/dos8086/othello_movegen_v7.asm
-          nasm -f bin -o build/othello-8086-v8.com programs/othello/dos8086/othello_movegen_v8.asm
-          nasm -Ox -f bin -o build/othello-8086-v8-opt.com programs/othello/dos8086/othello_movegen_v8.asm
-          nasm -f bin -o build/othello-8086-v9.com programs/othello/dos8086/othello_movegen_v9.asm
-          nasm -Ox -f bin -o build/othello-8086-v9-opt.com programs/othello/dos8086/othello_movegen_v9.asm
-          nasm -f bin -o build/othello-8086-v10.com programs/othello/dos8086/othello_movegen_v10.asm
-          nasm -Ox -f bin -o build/othello-8086-v10-opt.com programs/othello/dos8086/othello_movegen_v10.asm
-          nasm -f bin -o build/othello-8086-v11.com programs/othello/dos8086/othello_movegen_v11.asm
-          nasm -Ox -f bin -o build/othello-8086-v11-opt.com programs/othello/dos8086/othello_movegen_v11.asm
-          nasm -f bin -o build/othello-8086-v12.com programs/othello/dos8086/othello_movegen_v12.asm
-          nasm -Ox -f bin -o build/othello-8086-v12-opt.com programs/othello/dos8086/othello_movegen_v12.asm
-          nasm -f bin -o build/othello-8086-v13.com programs/othello/dos8086/othello_movegen_v13.asm
-          nasm -Ox -f bin -o build/othello-8086-v13-opt.com programs/othello/dos8086/othello_movegen_v13.asm
-          nasm -f bin -o build/othello-8086-v14.com programs/othello/dos8086/othello_movegen_v14.asm
-          nasm -Ox -f bin -o build/othello-8086-v14-opt.com programs/othello/dos8086/othello_movegen_v14.asm
-          nasm -f bin -o build/othello-8086-v15.com programs/othello/dos8086/othello_movegen_v15.asm
-          nasm -Ox -f bin -o build/othello-8086-v15-opt.com programs/othello/dos8086/othello_movegen_v15.asm
-          nasm -f bin -o build/othello-8086-v16.com programs/othello/dos8086/othello_movegen_v16.asm
-          nasm -Ox -f bin -o build/othello-8086-v16-opt.com programs/othello/dos8086/othello_movegen_v16.asm
-          nasm -f bin -o build/othello-8086-v17.com programs/othello/dos8086/othello_movegen_v17.asm
-          nasm -Ox -f bin -o build/othello-8086-v17-opt.com programs/othello/dos8086/othello_movegen_v17.asm
-          nasm -f bin -o build/othello-8086-v18.com programs/othello/dos8086/othello_movegen_v18.asm
-          nasm -Ox -f bin -o build/othello-8086-v18-opt.com programs/othello/dos8086/othello_movegen_v18.asm
-          nasm -f bin -o build/othello-8086-v19.com programs/othello/dos8086/othello_movegen_v19.asm
-          nasm -Ox -f bin -o build/othello-8086-v19-opt.com programs/othello/dos8086/othello_movegen_v19.asm
-          nasm -f bin -o build/othello-8086-v20.com programs/othello/dos8086/othello_movegen_v20.asm
-          nasm -Ox -f bin -o build/othello-8086-v20-opt.com programs/othello/dos8086/othello_movegen_v20.asm
-          nasm -f bin -o build/othello-8086-v21.com programs/othello/dos8086/othello_movegen_v21.asm
-          nasm -Ox -f bin -o build/othello-8086-v21-opt.com programs/othello/dos8086/othello_movegen_v21.asm
-          nasm -f bin -o build/othello-8086-v22.com programs/othello/dos8086/othello_movegen_v22.asm
-          nasm -Ox -f bin -o build/othello-8086-v22-opt.com programs/othello/dos8086/othello_movegen_v22.asm
-          nasm -f bin -o build/othello-8086-v23.com programs/othello/dos8086/othello_movegen_v23.asm
-          nasm -Ox -f bin -o build/othello-8086-v23-opt.com programs/othello/dos8086/othello_movegen_v23.asm
-          nasm -f bin -o build/othello-8086-v24.com programs/othello/dos8086/othello_movegen_v24.asm
-          nasm -Ox -f bin -o build/othello-8086-v24-opt.com programs/othello/dos8086/othello_movegen_v24.asm
-          echo "Sizes (bytes):"
-          wc -c build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com build/othello-8086-v9.com build/othello-8086-v9-opt.com build/othello-8086-v10.com build/othello-8086-v10-opt.com build/othello-8086-v11.com build/othello-8086-v11-opt.com build/othello-8086-v12.com build/othello-8086-v12-opt.com build/othello-8086-v13.com build/othello-8086-v13-opt.com build/othello-8086-v14.com build/othello-8086-v14-opt.com build/othello-8086-v15.com build/othello-8086-v15-opt.com build/othello-8086-v16.com build/othello-8086-v16-opt.com build/othello-8086-v17.com build/othello-8086-v17-opt.com build/othello-8086-v18.com build/othello-8086-v18-opt.com build/othello-8086-v19.com build/othello-8086-v19-opt.com build/othello-8086-v20.com build/othello-8086-v20-opt.com build/othello-8086-v21.com build/othello-8086-v21-opt.com build/othello-8086-v22.com build/othello-8086-v22-opt.com build/othello-8086-v23.com build/othello-8086-v23-opt.com build/othello-8086-v24.com build/othello-8086-v24-opt.com
-          sha256sum build/othello-8086.com build/othello-8086-opt.com build/othello-8086-v2.com build/othello-8086-v2-opt.com build/othello-8086-v3.com build/othello-8086-v3-opt.com build/othello-8086-v4.com build/othello-8086-v4-opt.com build/othello-8086-v5.com build/othello-8086-v5-opt.com build/othello-8086-v6.com build/othello-8086-v6-opt.com build/othello-8086-v7.com build/othello-8086-v7-opt.com build/othello-8086-v8.com build/othello-8086-v8-opt.com build/othello-8086-v9.com build/othello-8086-v9-opt.com build/othello-8086-v10.com build/othello-8086-v10-opt.com build/othello-8086-v11.com build/othello-8086-v11-opt.com build/othello-8086-v12.com build/othello-8086-v12-opt.com build/othello-8086-v13.com build/othello-8086-v13-opt.com build/othello-8086-v14.com build/othello-8086-v14-opt.com build/othello-8086-v15.com build/othello-8086-v15-opt.com build/othello-8086-v16.com build/othello-8086-v16-opt.com build/othello-8086-v17.com build/othello-8086-v17-opt.com build/othello-8086-v18.com build/othello-8086-v18-opt.com build/othello-8086-v19.com build/othello-8086-v19-opt.com build/othello-8086-v20.com build/othello-8086-v20-opt.com build/othello-8086-v21.com build/othello-8086-v21-opt.com build/othello-8086-v22.com build/othello-8086-v22-opt.com build/othello-8086-v24.com build/othello-8086-v24-opt.com
-          echo "v23 corrected SCASB candidate:"
-          ndisasm -b 16 build/othello-8086-v23.com
-          sha256sum build/othello-8086-v23.com build/othello-8086-v23-opt.com build/othello-8086-v24.com build/othello-8086-v24-opt.com
-          echo "v22 biased SCASB disassembly:"
-          ndisasm -b 16 build/othello-8086-v22.com
-      - name: Differential test
-        run: |
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086.com
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-opt.com
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v2.com
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v2-opt.com
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v3.com single
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v3-opt.com single
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v4.com single
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v4-opt.com single
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v5.com single-signed
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v5-opt.com single-signed
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v6.com single-mailbox
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v6-opt.com single-mailbox
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v7.com single-mailbox
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v7-opt.com single-mailbox
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v8.com single-mailbox-100
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v8-opt.com single-mailbox-100
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v9.com single-mailbox-100
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v9-opt.com single-mailbox-100
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v10.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v10-opt.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v11.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v11-opt.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v12.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v12-opt.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v13.com word-mailbox
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v13-opt.com word-mailbox
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v14.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v14-opt.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v15.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v15-opt.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v16.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v16-opt.com single-mailbox-100-neg
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v17.com single-mailbox-100-neg-df0
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v17-opt.com single-mailbox-100-neg-df0
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v18.com payload-memory
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v18-opt.com payload-memory
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v19.com payload-register
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v19-opt.com payload-register
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v20.com payload-register-direction
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v20-opt.com payload-register-direction
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v21.com scan-di
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v21-opt.com scan-di
-          # v22 is retained as a known-failing optimization experiment; v23 fixes its ray-step bias.
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v23.com scan-di-next
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v23-opt.com scan-di-next
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v24.com scan-di-next
-          build/venv/bin/python programs/othello/tests/dos8086_test.py build/othello-8086-v24-opt.com scan-di-next
-      - name: Upload flat binaries
+          sh programs/othello/dos8086/test.sh
+          mkdir -p programs/othello/dos8086/build
+          nasm -f bin -o programs/othello/dos8086/build/othello-v24.com programs/othello/dos8086/othello_movegen_v24.asm
+          nasm -Ox -f bin -o programs/othello/dos8086/build/othello-v24-ox.com programs/othello/dos8086/othello_movegen_v24.asm
+          wc -c programs/othello/dos8086/build/othello-v24.com programs/othello/dos8086/build/othello-v24-ox.com
+          sha256sum programs/othello/dos8086/build/othello-v24.com programs/othello/dos8086/build/othello-v24-ox.com
+      - name: Upload verified COM images
         uses: actions/upload-artifact@v4
         with:
-          name: othello-dos8086-com
+          name: othello-dos8086-v24-minimal
           path: |
-            build/othello-8086.com
-            build/othello-8086-opt.com
-            build/othello-8086-v2.com
-            build/othello-8086-v2-opt.com
-            build/othello-8086-v3.com
-            build/othello-8086-v3-opt.com
-            build/othello-8086-v4.com
-            build/othello-8086-v4-opt.com
-            build/othello-8086-v5.com
-            build/othello-8086-v5-opt.com
-            build/othello-8086-v6.com
-            build/othello-8086-v6-opt.com
-            build/othello-8086-v7.com
-            build/othello-8086-v7-opt.com
-            build/othello-8086-v8.com
-            build/othello-8086-v8-opt.com
-            build/othello-8086-v9.com
-            build/othello-8086-v9-opt.com
-            build/othello-8086-v10.com
-            build/othello-8086-v10-opt.com
-            build/othello-8086-v11.com
-            build/othello-8086-v11-opt.com
-            build/othello-8086-v12.com
-            build/othello-8086-v12-opt.com
-            build/othello-8086-v13.com
-            build/othello-8086-v13-opt.com
-            build/othello-8086-v14.com
-            build/othello-8086-v14-opt.com
-            build/othello-8086-v15.com
-            build/othello-8086-v15-opt.com
-            build/othello-8086-v16.com
-            build/othello-8086-v16-opt.com
-            build/othello-8086-v17.com
-            build/othello-8086-v17-opt.com
-            build/othello-8086-v18.com
-            build/othello-8086-v18-opt.com
-            build/othello-8086-v19.com
-            build/othello-8086-v19-opt.com
-            build/othello-8086-v20.com
-            build/othello-8086-v20-opt.com
-            build/othello-8086-v21.com
-            build/othello-8086-v21-opt.com
-            build/othello-8086-v22.com
-            build/othello-8086-v22-opt.com
-            build/othello-8086-v23.com
-            build/othello-8086-v23-opt.com
-            build/othello-8086-v24.com
-            build/othello-8086-v24-opt.com
+            programs/othello/dos8086/build/othello-v24.com
+            programs/othello/dos8086/build/othello-v24-ox.com
           if-no-files-found: error
           retention-days: 30
