@@ -166,11 +166,18 @@ class ComOthello8086:
             elif op == 0x3C:                # CMP AL, imm8
                 value = self.fetch8()
                 self.flags(self.al() - value)
-            elif op == 0x80:                # CMP byte [BX], imm8
-                if self.fetch8() != 0x3F:
-                    raise AssertionError("unsupported CMP memory addressing mode")
+            elif op == 0x80:                # CMP byte [BX] or [DI+BP], imm8
+                modrm = self.fetch8()
                 value = self.fetch8()
-                self.flags(self.mem[self.reg[3]] - value)
+                if modrm == 0x3F:
+                    address = self.reg[3]
+                elif modrm == 0x3B:
+                    # v34 requires SS=DS; the emulator maps all COM segments
+                    # to the same real-mode segment, as DOS does at startup.
+                    address = (self.reg[7] + self.reg[5]) & 0xFFFF
+                else:
+                    raise AssertionError("unsupported CMP memory addressing mode")
+                self.flags(self.mem[address] - value)
             elif op == 0xF6:                # TEST byte [BX], imm8
                 if self.fetch8() != 0x07:
                     raise AssertionError("unsupported TEST memory addressing mode")
