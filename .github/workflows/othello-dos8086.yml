@@ -30,7 +30,7 @@ jobs:
         run: |
           sh programs/othello/dos8086/test.sh programs/othello/dos8086/build
           wc -c programs/othello/dos8086/build/v24.com programs/othello/dos8086/build/v25.com programs/othello/dos8086/build/v26.com programs/othello/dos8086/build/v27.com programs/othello/dos8086/build/v28.com
-          sha256sum programs/othello/dos8086/build/v24.com programs/othello/dos8086/build/v25.com programs/othello/dos8086/build/v26.com programs/othello/dos8086/build/v27.com
+          sha256sum programs/othello/dos8086/build/v24.com programs/othello/dos8086/build/v25.com programs/othello/dos8086/build/v26.com programs/othello/dos8086/build/v27.com programs/othello/dos8086/build/v28.com
       - name: Upload verified COM images
         uses: actions/upload-artifact@v4
         with:
