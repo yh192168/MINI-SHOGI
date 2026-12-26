@@ -1,4 +1,4 @@
-name: Othello DOS COM v24–v32 size comparison — 8086
+name: Othello DOS COM v24–v33 profile comparison — 8086
 
 on:
   push:
@@ -29,12 +29,12 @@ jobs:
       - name: Build and verify with standard-library Python only
         run: |
           sh programs/othello/dos8086/test.sh programs/othello/dos8086/build
-          wc -c programs/othello/dos8086/build/v24.com programs/othello/dos8086/build/v25.com programs/othello/dos8086/build/v26.com programs/othello/dos8086/build/v27.com programs/othello/dos8086/build/v28.com programs/othello/dos8086/build/v29.com programs/othello/dos8086/build/v30.com programs/othello/dos8086/build/v31.com programs/othello/dos8086/build/v32.com
-          sha256sum programs/othello/dos8086/build/v24.com programs/othello/dos8086/build/v25.com programs/othello/dos8086/build/v26.com programs/othello/dos8086/build/v27.com programs/othello/dos8086/build/v28.com programs/othello/dos8086/build/v29.com programs/othello/dos8086/build/v30.com programs/othello/dos8086/build/v31.com
+          wc -c programs/othello/dos8086/build/v24.com programs/othello/dos8086/build/v25.com programs/othello/dos8086/build/v26.com programs/othello/dos8086/build/v27.com programs/othello/dos8086/build/v28.com programs/othello/dos8086/build/v29.com programs/othello/dos8086/build/v30.com programs/othello/dos8086/build/v31.com programs/othello/dos8086/build/v32.com programs/othello/dos8086/build/v33.com programs/othello/dos8086/build/v33.com
+          sha256sum programs/othello/dos8086/build/v24.com programs/othello/dos8086/build/v25.com programs/othello/dos8086/build/v26.com programs/othello/dos8086/build/v27.com programs/othello/dos8086/build/v28.com programs/othello/dos8086/build/v29.com programs/othello/dos8086/build/v30.com programs/othello/dos8086/build/v31.com programs/othello/dos8086/build/v33.com
       - name: Upload verified COM images
         uses: actions/upload-artifact@v4
         with:
-          name: othello-dos8086-v24-v32
+          name: othello-dos8086-v24-v33
           path: |
             programs/othello/dos8086/build/v24.com
             programs/othello/dos8086/build/v25.com
@@ -54,5 +54,7 @@ jobs:
             programs/othello/dos8086/build/v31-ox.com
             programs/othello/dos8086/build/v32.com
             programs/othello/dos8086/build/v32-ox.com
+            programs/othello/dos8086/build/v33.com
+            programs/othello/dos8086/build/v33-ox.com
           if-no-files-found: error
           retention-days: 30
