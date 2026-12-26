@@ -21,7 +21,7 @@ command -v python3 >/dev/null 2>&1 || {
 
 # Keep v24/v25 as historical checkpoints and test v26 against the same
 # caller contract and independent rules oracle.
-for version in 24 25 26; do
+for version in 24 25 26 27; do
     nasm -f bin -o "$TMP/v$version.com" "$HERE/othello_movegen_v$version.asm"
     nasm -Ox -f bin -o "$TMP/v$version-ox.com" "$HERE/othello_movegen_v$version.asm"
     cmp "$TMP/v$version.com" "$TMP/v$version-ox.com"
@@ -29,14 +29,15 @@ for version in 24 25 26; do
         24) expected=54 ;;
         25) expected=52 ;;
         26) expected=52 ;;
+        27) expected=51 ;;
     esac
     python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected"
     python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected"
 done
 
-printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24, v25, and v26.'
+printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24, v25, v26, and v27.'
 if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com
+    sha256sum "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com
 elif command -v shasum >/dev/null 2>&1; then
     shasum -a 256 "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com
 fi
