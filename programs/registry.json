@@ -78,6 +78,15 @@
       },
       "other_verified_candidates": [
         {
+          "bytes": 31,
+          "platform": "Intel 8086 real mode / DOS caller-prepared code payload",
+          "format": "flat binary payload; not a standalone COM executable",
+          "profile": "v36; caller preloads AL=1, CX=100, DI=1000h, SI=embedded direction-table address; ES=DS, DF=0; first empty square in row-major order must be legal; returns DI one byte past that square; no NO_MOVE/fallback",
+          "sha256": "b2c4bec30a2190a36c54084df540105ccc49d05ef7db3c93cccd37091bb2fe9f",
+          "toolchain": "NASM 3.01; default and -Ox outputs byte-identical",
+          "verification": "146 seeded positions satisfying preconditions and 19 directional/ray-length cases passed in dependency-free 8086 subset emulator with independent Othello rules oracle; GitHub Actions run 51952095483"
+        },
+        {
           "bytes": 39,
           "platform": "Intel 8086 real mode / DOS COM caller-prepared code payload",
           "format": "flat assembly payload, not a standalone COM executable",
