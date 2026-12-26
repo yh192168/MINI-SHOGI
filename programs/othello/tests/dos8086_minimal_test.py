@@ -171,6 +171,11 @@ class ComOthello8086:
                     raise AssertionError("unsupported CMP memory addressing mode")
                 value = self.fetch8()
                 self.flags(self.mem[self.reg[3]] - value)
+            elif op == 0xF6:                # TEST byte [BX], imm8
+                if self.fetch8() != 0x07:
+                    raise AssertionError("unsupported TEST memory addressing mode")
+                value = self.fetch8()
+                self.flags(self.mem[self.reg[3]] & value)
             elif op == 0x74:                # JZ rel8
                 self.branch(self.zf)
             elif op == 0x98:                # CBW
