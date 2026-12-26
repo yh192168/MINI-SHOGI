@@ -5,7 +5,7 @@ org 0x100
 ; Othello DOS COM v33: 42-byte path when the first empty square is already legal.
 ; 10x10 mailbox at DS:1000h; ES=DS, DF=0.
 ; Tags: empty=1, own=0, opponent=80h, border=2.
-; Returns DI: one byte past a legal move; 1064h means NO_MOVE.
+; Returns DI: one byte past the first empty square, which must be legal; no NO_MOVE result.
 
 board equ 0x1000
 
@@ -15,7 +15,7 @@ start:
     mov di,board
 .scan:
     repne scasb
-    ; Caller guarantees at least one legal move; no no-move scan exit.
+    ; Caller guarantees the first empty square is legal; no fallback path.
     mov si,directions
 .ray_dir:
     lodsb
@@ -33,9 +33,7 @@ start:
 .done:
     ret
 
-; The real direction deltas are -11,-10,-9,-1,+1,+9,+10,+11.
-; Since SCASB leaves DI one byte beyond the candidate square, table
-; entries are delta-1. None is -1, so -1 is available as a terminator.
-; CBW -> BP=FFFFh; INC BP -> 0000h, setting ZF for JZ .scan.
+; Entries are direction deltas minus one because SCASB leaves DI at p+1.
+; There is no table terminator: the first empty square must have a legal ray.
 directions:
     db -12,-11,-10,-2,8,9,10,0
