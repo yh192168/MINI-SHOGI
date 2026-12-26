@@ -59,7 +59,7 @@
       "id": "othello",
       "name": "Othello / Reversi",
       "category": "board-game",
-      "status": "tiny-candidate-47B-dos-com-v30-verified",
+      "status": "tiny-inline-fragment-30B-v37-verified; standalone-com-47B-v30",
       "record_goal": "separate Guinness title proposal and recognition",
       "readme": "programs/othello/README.md",
       "spec": "programs/othello/SPEC.md",
@@ -77,6 +77,16 @@
         "scope": "Position selector only; does not apply flips, retain match history, or render a game"
       },
       "other_verified_candidates": [
+        {
+          "bytes": 30,
+          "platform": "Intel 8086 real mode / DOS inline code fragment",
+          "format": "flat binary inline fall-through fragment; neither standalone COM nor callable routine",
+          "profile": "v37; direction table at blob offset 0 and entry at offset 8; caller preloads AL=1, CX=100, DI=1000h, SI=blob base, ES=DS, DF=0; first row-major empty square must be legal; execution falls through immediately after the blob with DI one byte past that square",
+          "sha256": "7ee2f20d24d0d8e1d8735bbcf97a2a70de0f8f397f1d14940c2b11108c42f5a2",
+          "toolchain": "NASM 3.01; default and -Ox outputs byte-identical",
+          "verification": "146 seeded first-empty-legal positions and 19 directional/ray-length cases passed in dependency-free 8086 subset emulator against independent Othello rules oracle; GitHub Actions run 51953748439",
+          "limitations": "Caller setup, executable placement, and continuation are excluded from 30-byte count; no NO_MOVE, fallback, PASS, or END result"
+        },
         {
           "bytes": 31,
           "platform": "Intel 8086 real mode / DOS caller-prepared code payload",
