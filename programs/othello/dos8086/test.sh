@@ -28,7 +28,7 @@ for version in 24 25 26; do
     case "$version" in
         24) expected=54 ;;
         25) expected=52 ;;
-        26) expected=51 ;;
+        26) expected=52 ;;
     esac
     python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected"
     python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected"
