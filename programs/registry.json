@@ -78,6 +78,15 @@
       },
       "other_verified_candidates": [
         {
+          "bytes": 42,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v33 ultra-narrow path: first empty mailbox square encountered by SCASB must be a legal move; no direction-table terminator, no fallback scan, no NO_MOVE result; same normalized mailbox, ES=DS, DF=0",
+          "sha256": "7a236eb0826cdf2dad6253b4329e97540df13b2336d96d23a669ede2a312a177",
+          "toolchain": "NASM 3.01; default and -Ox images byte-identical",
+          "verification": "146 seeded game positions where the first empty square was legal and 19 directional/ray-length cases passed in dependency-free Python 8086 emulator with independent Othello oracle; GitHub Actions run 51950236874"
+        },
+        {
           "bytes": 45,
           "platform": "Intel 8086 real mode / DOS COM",
           "format": "flat DOS COM",
