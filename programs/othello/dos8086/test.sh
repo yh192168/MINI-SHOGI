@@ -2,9 +2,14 @@
 set -eu
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-TMP=${TMPDIR:-/tmp}/othello-v24-test-$$
-mkdir -p "$TMP"
-trap 'rm -rf "$TMP"' EXIT HUP INT TERM
+if [ "$#" -gt 0 ]; then
+    TMP=$1
+    mkdir -p "$TMP"
+else
+    TMP=${TMPDIR:-/tmp}/othello-v24-test-$
+    mkdir -p "$TMP"
+    trap 'rm -rf "$TMP"' EXIT HUP INT TERM
+fi
 
 command -v nasm >/dev/null 2>&1 || {
     printf '%s\n' "NASM is required." >&2
