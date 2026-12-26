@@ -266,14 +266,10 @@ def main(filename: str, expected_size: int = 54, legal_only: bool = False, first
         length = 1
         while 0 <= row + (length + 1) * dr < 8 and 0 <= col + (length + 1) * dc < 8:
             if first_empty_legal:
-                # Make the tested square the only empty cell. Every direction
-                # before the target direction is safely blocked by O then X,
-                # so v33 reaches the target as its first successful ray.
+                # Make the tested square the only empty cell. All non-target adjacent
+                # cells are own discs, so v33 reaches the target ray directly.
                 board = ["X"] * 64
                 board[row * 8 + col] = "."
-                direction_index = DIRECTIONS.index((dr, dc))
-                for prior_dr, prior_dc in DIRECTIONS[:direction_index]:
-                    board[(row + prior_dr) * 8 + col + prior_dc] = "O"
                 for step in range(1, length + 1):
                     board[(row + step * dr) * 8 + col + step * dc] = "O"
                 board[(row + (length + 1) * dr) * 8 + col + (length + 1) * dc] = "X"
