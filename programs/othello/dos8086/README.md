@@ -176,3 +176,18 @@ v31 replaces the v30 first-neighbor `CMP byte [BX],80h` with `TEST byte [BX],80h
 - GitHub Actions: [v24–v31 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51946884374).
 
 v30 remains the default 47-byte implementation because this alternate encoding did not reduce the file size.
+
+
+## v32 — 45-byte legal-move-guaranteed fast path
+
+v32 removes the 2-byte no-candidate exit after the mailbox scan. This reduces the image to **45 bytes**, but narrows its valid input contract: the caller must guarantee that the side to move has at least one legal move before launching the COM program.
+
+- Source: `othello_movegen_v32.asm`.
+- Size: **45 bytes**; SHA-256: `86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e`.
+- Preconditions: Intel 8086, ES=DS, DF=0, normalized 10×10 mailbox at DS:1000h; empty=1, own=0, opponent=80h, border=2; at least one legal move exists.
+- Result: DI points one byte past the first legal square. When the precondition is violated, the returned value is undefined; this image must not be used to distinguish PASS or END.
+- Tests: 720 seeded game positions in which the side to move had a legal move, plus all 19 directional/ray-length cases. Both NASM default and `-Ox` builds were byte-identical.
+- GitHub Actions: [v24–v32 size and correctness comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51949423962).
+- Build: `sh programs/othello/dos8086/build-legal-only.sh`.
+
+The 47-byte v30 remains the smallest verified image that also returns the 1064h NO_MOVE sentinel when there is no legal move. v32 is a separately scoped fast path and is not a like-for-like replacement.
