@@ -20,9 +20,9 @@ command -v python3 >/dev/null 2>&1 || {
 }
 
 # Compare historical full-contract images and two separately scoped fast paths.
-for version in 24 25 26 27 28 29 30 31 32 33 34 35 36; do
+for version in 24 25 26 27 28 29 30 31 32 33 34 35 36 37; do
     ext=com
-    if [ "$version" = 35 ] || [ "$version" = 36 ]; then
+    if [ "$version" = 35 ] || [ "$version" = 36 ] || [ "$version" = 37 ]; then
         ext=bin
     fi
     image="$TMP/v$version.$ext"
@@ -44,6 +44,7 @@ for version in 24 25 26 27 28 29 30 31 32 33 34 35 36; do
         34) expected=42 ;;
         35) expected=39 ;;
         36) expected=31 ;;
+        37) expected=30 ;;
     esac
     if [ "$version" = 32 ]; then
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$image" "$expected" legal-only
@@ -57,21 +58,24 @@ for version in 24 25 26 27 28 29 30 31 32 33 34 35 36; do
     elif [ "$version" = 36 ]; then
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$image" "$expected" preloaded-first-empty-scan
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$ox_image" "$expected" preloaded-first-empty-scan
+    elif [ "$version" = 37 ]; then
+        python3 "$HERE/../tests/dos8086_minimal_test.py" "$image" "$expected" fallthrough-register-preloaded
+        python3 "$HERE/../tests/dos8086_minimal_test.py" "$ox_image" "$expected" fallthrough-register-preloaded
     else
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$image" "$expected"
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$ox_image" "$expected"
     fi
 done
 
-printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, and v36.'
+printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24 through v37.'
 if command -v sha256sum >/dev/null 2>&1; then
     for version in 24 25 26 27 28 29 30 31 32 33 34; do
         sha256sum "$TMP/v$version.com"
     done
-    sha256sum "$TMP/v35.bin" "$TMP/v36.bin"
+    sha256sum "$TMP/v35.bin" "$TMP/v36.bin" "$TMP/v37.bin"
 elif command -v shasum >/dev/null 2>&1; then
     for version in 24 25 26 27 28 29 30 31 32 33 34; do
         shasum -a 256 "$TMP/v$version.com"
     done
-    shasum -a 256 "$TMP/v35.bin" "$TMP/v36.bin"
+    shasum -a 256 "$TMP/v35.bin" "$TMP/v36.bin" "$TMP/v37.bin"
 fi
