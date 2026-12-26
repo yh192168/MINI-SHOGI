@@ -7,6 +7,7 @@ Status: readable reference engine plus independently tested size candidates. The
 | Candidate | Bytes | Contract | SHA-256 |
 |---|---:|---|---|
 | DOS 8086 COM v30 | **47** | Standalone COM; ES=DS, DF=0; same 10×10 mailbox contract; flag-directed loop | `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b` |
+| DOS 8086 COM v31 | 47 | Same-size alternative; TEST-based opponent check | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | DOS 8086 COM v29 | 49 | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` |
 | DOS 8086 COM v28 | 50 | Standalone COM; same 8086 mailbox contract; direct memory comparisons | `65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6` |
 | DOS 8086 COM v27 | 51 | Standalone COM; same 8086 mailbox contract; BX-based ray pointer | `974570a304a8e679115660e4e6513ed5a60a2847125d7418a2e97fe2fe04d60a` |
@@ -50,7 +51,7 @@ The DOS COM profiles are position selectors only. They do not flip discs, retain
 - DOS v3–v5 narrowed profiles: 737 game-position checks and 19 directional cases passed.
 - DOS v6–v10 mailbox-offset profiles: 711 game-position checks and 19 directional cases passed.
 - DOS v21 and v23 SCASB profiles: 737 game-position checks and 19 directional cases passed; v22 is intentionally recorded as a failed experiment.
-- DOS v24–v30 size series: NASM default and `-Ox` images are byte-identical; each verified candidate passed 737 game-position checks and 19 directional/ray-length cases in the standard-library 8086 emulator. v30 is 47 bytes. These profiles stop after the first NO_MOVE result if the other side also has no move; they therefore do not make the second terminal-side query used by the PASS/END profiles.
+- DOS v24–v31 size series: NASM default and `-Ox` images are byte-identical; each verified candidate passed 737 game-position checks and 19 directional/ray-length cases in the standard-library 8086 emulator. v30 and v31 are both 47 bytes; v30 remains the selected build. These profiles stop after the first NO_MOVE result if the other side also has no move; they therefore do not make the second terminal-side query used by the PASS/END profiles.
 - For all recorded DOS revisions, NASM 3.01 default and `-Ox` builds produced identical sizes and hashes.
 - The complete DOS COM file size includes executable code and embedded data. The Python test harness and Unicorn emulator are not part of the measured image.
 
