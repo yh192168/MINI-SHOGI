@@ -10,6 +10,7 @@ Status: readable reference engine plus independently tested size candidates. The
 | DOS 8086 COM v33 | **42** | First empty square found in row-major scan must itself be legal; no fallback/no NO_MOVE; ES=DS, DF=0 | `7a236eb0826cdf2dad6253b4329e97540df13b2336d96d23a669ede2a312a177` |
 | DOS 8086 COM v34 | 42 | Same first-empty-legal precondition; direct `[DI+BP]` accesses; requires SS=DS | `2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770` |
 | DOS 8086 payload v35 | **39** | Not standalone; caller preloads SI with embedded direction table; first empty square must be legal | `d397c5ad2c1f3be4db992760cfe516e0d7fc54b45f22d66e6d905b5b111c80a0` |
+| DOS 8086 payload v36 | **31** | Not standalone; caller preloads AL/CX/DI/SI; first empty square must be legal | `b2c4bec30a2190a36c54084df540105ccc49d05ef7db3c93cccd37091bb2fe9f` |
 | DOS 8086 COM v32 | 45 | Caller guarantees at least one legal move; no NO_MOVE result; same 10×10 mailbox, ES=DS, DF=0 | `86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e` |
 | DOS 8086 COM v31 | 47 | Same-size alternative; TEST-based opponent check | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | DOS 8086 COM v29 | 49 | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` |
@@ -115,3 +116,18 @@ v35 removes the `MOV SI,directions` instruction by requiring the caller to prelo
 - GitHub Actions: [v24–v35 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51951549434).
 
 The 39-byte size excludes any caller wrapper or register setup. It must not be compared as a standalone COM image against the 47-byte v30, 45-byte v32, or 42-byte v33.
+
+
+## 31-byte v36 register-preloaded code payload
+
+v36 removes the initial scan-state setup from v35. The caller prepares all four registers before calling the code payload. The embedded eight-byte direction table remains part of the measured 31-byte file.
+
+- Source: `dos8086/othello_movegen_v36.asm`.
+- Size: **31 bytes**; SHA-256: `b2c4bec30a2190a36c54084df540105ccc49d05ef7db3c93cccd37091bb2fe9f`.
+- Preconditions: AL=1; CX=100; DI=1000h; SI points to the embedded direction table; ES=DS; DF=0; the first empty square found in row-major order is legal.
+- Result: DI points one byte past the first empty square. No NO_MOVE or fallback result is provided.
+- Verification: 146 seeded positions satisfying the preconditions and 19 directional/ray cases passed for NASM default and `-Ox` builds.
+- GitHub Actions: [v24–v36 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51952095483).
+- Reproduce with `sh programs/othello/dos8086/build-register-preloaded.sh`.
+
+The 31-byte figure excludes caller code that sets AL, CX, DI, and SI. It is a callable payload, not a standalone COM executable, and is not comparable with v30/v32/v33 standalone images.
