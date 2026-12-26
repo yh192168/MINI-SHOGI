@@ -372,7 +372,7 @@ if __name__ == "__main__":
     mode = sys.argv[3] if len(sys.argv) == 4 else ""
     legal_only = mode == "legal-only"
     first_empty_legal = mode in ("first-empty-legal", "first-empty-preloaded-direction", "preloaded-first-empty-scan", "fallthrough-register-preloaded")
-    preloaded_direction = mode in ("first-empty-preloaded-direction", "preloaded-first-empty-scan")
+    preloaded_direction = mode in ("first-empty-preloaded-direction", "preloaded-first-empty-scan", "fallthrough-register-preloaded")
     preloaded_scan_state = mode in ("preloaded-first-empty-scan", "fallthrough-register-preloaded")
     fallthrough = mode == "fallthrough-register-preloaded"
     if mode and not (legal_only or first_empty_legal):
