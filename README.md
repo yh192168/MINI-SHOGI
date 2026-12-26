@@ -15,7 +15,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Project | Work directory | Current verified direction |
 |---|---|---|
 | Shogi | [programs/shogi](programs/shogi/README.md) | 145 B DOS COM pseudo-legal move generator; 100 B target; 5,264 B freestanding Linux x86-64 standard-start USI profile |
-| Othello | [programs/othello](programs/othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **47 B** DOS 8086 COM v30 selector (NO_MOVE supported); **45 B** v32 fast path when a legal move is guaranteed; 115 B explicit PASS/END DOS profile |
+| Othello | [programs/othello](programs/othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **47 B** DOS 8086 COM v30 selector (NO_MOVE supported); **45 B** v32 fast path when a legal move is guaranteed; **42 B** v33 when the first empty square is legal; 115 B explicit PASS/END DOS profile |
 | Chess | [programs/chess](programs/chess/README.md) | **3,536 B** stripped freestanding Linux x86-64 FEN-to-legal-UCI ELF; 8 valid / 7 invalid FEN tests |
 | Pong | [programs/computer-game/pong](programs/computer-game/pong/README.md) | **1,124 B** complete freestanding Linux x86-64 terminal game; PTY-tested |
 | Tetris | [programs/computer-game/tetris](programs/computer-game/tetris/README.md) | **2,072 B** complete freestanding Linux x86-64 terminal game; PTY-tested; fixed deterministic piece cycle |
@@ -32,7 +32,7 @@ The site is a static HTML/CSS publication with no frontend framework, package ma
 | Web server | [programs/web-server](programs/web-server/README.md) | **898 B** stripped Linux x86-64 one-request HTTP/1.0 server, loopback only; real TCP tests passed |
 | Standalone executable | [programs/standalone-executable](programs/standalone-executable/README.md) | 512 B BIOS boot image; 14 B direct-VGA code, 9 B BIOS teletype alternative |
 
-These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 47-byte DOS COM candidate selects a move from caller-supplied RAM; its 45-byte fast path requires the caller to guarantee that a legal move exists; it does not apply flips or render a full game. Tetris has a 2,072-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.
+These byte counts apply only to the stated executable format, platform, toolchain, interface, and behavior contract. In particular, Othello's 47-byte DOS COM candidate selects a move from caller-supplied RAM; its 45-byte fast path requires the caller to guarantee that a legal move exists, and its 42-byte v33 variant requires the first empty square to be legal; it does not apply flips or render a full game. Tetris has a 2,072-byte static freestanding Linux x86-64 terminal executable. The fixed piece sequence is deterministic; it is not yet randomized.
 
 ## Archived binary packages
 
