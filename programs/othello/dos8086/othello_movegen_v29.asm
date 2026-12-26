@@ -41,4 +41,4 @@ start:
 ; entries are delta-1. None is -1, so -1 is available as a terminator.
 ; CBW -> BP=FFFFh; INC BP -> 0000h, setting ZF for JZ .scan.
 directions:
-    db -12,-11,-10,-2,0,8,9,10,-1
+    db -12,-11,-10,-2,8,9,10,0,-1
