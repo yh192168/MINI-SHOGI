@@ -191,3 +191,17 @@ v32 removes the 2-byte no-candidate exit after the mailbox scan. This reduces th
 - Build: `sh programs/othello/dos8086/build-legal-only.sh`.
 
 The 47-byte v30 remains the smallest verified image that also returns the 1064h NO_MOVE sentinel when there is no legal move. v32 is a separately scoped fast path and is not a like-for-like replacement.
+
+
+## v33 — 42-byte first-empty-legal micro-profile
+
+v33 removes the direction-table terminator and the fallback to another empty square. It is only valid when the first empty square encountered by row-major `REPNE SCASB` is already a legal move for the side to move.
+
+- Source: `othello_movegen_v33.asm`.
+- Size: **42 bytes**; SHA-256: `7a236eb0826cdf2dad6253b4329e97540df13b2336d96d23a669ede2a312a177`.
+- Preconditions: 8086, ES=DS, DF=0; 10×10 mailbox at DS:1000h; empty=1, own=0, opponent=80h, border=2; the first empty square must be legal.
+- Result: DI points one byte past that first empty square. If it is not legal, or no empty square exists, the result is undefined. There is no NO_MOVE or fallback behavior.
+- Tests: 146 seeded game positions satisfying the precondition and 19 directional/ray-length cases passed for both NASM default and `-Ox` builds in the standard-library 8086 subset emulator.
+- GitHub Actions: [v24–v33 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51950236874).
+
+This is a specialized minimum-size profile. Use v30 (47 bytes) when the caller needs a NO_MOVE result, or v32 (45 bytes) when only the existence of some legal move is guaranteed.
