@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Dependency-free 8086 subset emulator and differential test for Othello COM v24.
+"""Dependency-free 8086 subset emulator and differential test for Othello COM candidates.
 
 Only Python's standard library is used. The interpreter implements the exact
-8086 instructions emitted by the 54-byte v24 image; it is not a general CPU
+8086 instructions emitted by the v24/v25 Othello images; it is not a general CPU
 emulator. The rules oracle is independent of the assembly implementation.
 """
 from __future__ import annotations
@@ -78,24 +78,22 @@ def mailbox(board: list[str], side: str) -> bytes:
     return bytes(cells)
 
 
-class ComV24:
-    """Small interpreter for the exact 8086 opcode subset used by v24."""
+class ComOthello8086:
+    """Small interpreter for the 8086 opcode subset used by compact candidates."""
 
     def __init__(self, program: bytes, board: list[str], side: str):
-        if len(program) != 54:
-            raise AssertionError(f"expected v24 to be 54 bytes, got {len(program)}")
         self.mem = bytearray([0xA5]) * 0x10000
         self.mem[LOAD:LOAD + len(program)] = program
         self.mem[0:2] = b"\xcd\x20"  # DOS PSP's RET-to-INT-20h convention
         self.mem[0xFFFE:0x10000] = b"\0\0"
         self.mem[BOARD:BOARD + BOARD_SIZE] = mailbox(board, side)
-        # Poison all general registers. v24 explicitly establishes AL/CX/DI.
+        # Poison all general registers. The candidate establishes AL/CX/DI.
         self.reg = [0xA55A, 0xC33C, 0x3CC3, 0x5AA5,
                     0xFFFE, 0xF00D, 0x9696, 0x6969]
         self.ip = LOAD
         self.zf = False
         self.sf = False
-        self.df = False  # v24's documented entry precondition
+        self.df = False  # documented caller precondition
         self.stopped = False
         self.steps = 0
 
@@ -131,7 +129,7 @@ class ComV24:
         while not self.stopped:
             self.steps += 1
             if self.steps > 100000:
-                raise AssertionError("v24 exceeded the 8086 instruction budget")
+                raise AssertionError("Othello COM exceeded the 8086 instruction budget")
             at = self.ip
             op = self.fetch8()
 
@@ -215,15 +213,15 @@ class ComV24:
 
 
 def run(program: bytes, board: list[str], side: str) -> int:
-    return ComV24(program, board, side).run()
+    return ComOthello8086(program, board, side).run()
 
 
-def main(filename: str) -> None:
+def main(filename: str, expected_size: int = 54) -> None:
     program = Path(filename).read_bytes()
-    if len(program) != 54:
-        raise SystemExit(f"v24 size mismatch: {len(program)} bytes (expected 54)")
+    if len(program) != expected_size:
+        raise SystemExit(f"Othello COM size mismatch: {len(program)} bytes (expected {expected_size})")
     digest = hashlib.sha256(program).hexdigest()
-    if digest != EXPECTED_SHA256:
+    if expected_size == 54 and digest != EXPECTED_SHA256:
         raise SystemExit(f"v24 image hash changed: {digest}")
     count = 0
     rays = 0
@@ -272,12 +270,13 @@ def main(filename: str) -> None:
             raise AssertionError(f"seed {seed}: game did not terminate")
 
     print(
-        f"Othello DOS COM v24: PASS ({len(program)} bytes, "
+        f"Othello DOS COM: PASS ({len(program)} bytes, "
         f"{count} game positions, {rays} directional-ray cases; stdlib only; SHA-256 {digest})"
     )
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO_V24.COM")
-    main(sys.argv[1])
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.COM [expected-bytes]")
+    expected_size = int(sys.argv[2]) if len(sys.argv) == 3 else 54
+    main(sys.argv[1], expected_size)
