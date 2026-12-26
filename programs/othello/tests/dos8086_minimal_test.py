@@ -166,6 +166,11 @@ class ComOthello8086:
             elif op == 0x3C:                # CMP AL, imm8
                 value = self.fetch8()
                 self.flags(self.al() - value)
+            elif op == 0x80:                # CMP byte [BX], imm8
+                if self.fetch8() != 0x3F:
+                    raise AssertionError("unsupported CMP memory addressing mode")
+                value = self.fetch8()
+                self.flags(self.mem[self.reg[3]] - value)
             elif op == 0x74:                # JZ rel8
                 self.branch(self.zf)
             elif op == 0x98:                # CBW
