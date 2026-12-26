@@ -1,13 +1,14 @@
 # Othello / Reversi
 
-Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate with an explicit NO_MOVE result is **47 bytes** (v30; requires ES=DS and DF=0; v24 was 54 bytes). A separate **45-byte v32 fast path** is available when the caller guarantees at least one legal move, while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. None is a complete interactive game or a Guinness-recognized record.
+Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate with an explicit NO_MOVE result is **47 bytes** (v30; requires ES=DS and DF=0; v24 was 54 bytes). A **45-byte v32 fast path** is available when the caller guarantees at least one legal move, and a **42-byte v33 micro-profile** when the first empty square found by the mailbox scan is already legal, while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. None is a complete interactive game or a Guinness-recognized record.
 
 ## Minimum-size candidates
 
 | Candidate | Bytes | Contract | SHA-256 |
 |---|---:|---|---|
 | DOS 8086 COM v30 | **47** | Standalone COM; ES=DS, DF=0; same 10×10 mailbox contract; flag-directed loop | `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b` |
-| DOS 8086 COM v32 | **45** | Caller guarantees at least one legal move; no NO_MOVE result; same 10×10 mailbox, ES=DS, DF=0 | `86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e` |
+| DOS 8086 COM v33 | **42** | First empty square found in row-major scan must itself be legal; no fallback/no NO_MOVE; ES=DS, DF=0 | `7a236eb0826cdf2dad6253b4329e97540df13b2336d96d23a669ede2a312a177` |
+| DOS 8086 COM v32 | 45 | Caller guarantees at least one legal move; no NO_MOVE result; same 10×10 mailbox, ES=DS, DF=0 | `86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e` |
 | DOS 8086 COM v31 | 47 | Same-size alternative; TEST-based opponent check | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | DOS 8086 COM v29 | 49 | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` |
 | DOS 8086 COM v28 | 50 | Standalone COM; same 8086 mailbox contract; direct memory comparisons | `65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6` |
@@ -75,3 +76,17 @@ v32 removes the 2-byte branch that exits when the whole mailbox contains no empt
 - GitHub Actions: [v24–v32 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51949423962).
 
 v30 remains the smallest verified profile that also reports NO_MOVE (47 bytes). v32 is listed separately and is not a like-for-like replacement.
+
+
+## 42-byte v33 micro-profile — first empty square is legal
+
+v33 removes the direction-table terminator and the fallback to the next empty square. The call is valid only when the first empty square found by the row-major mailbox scan is itself a legal move for the side to move. This is stricter than v32's “there is at least one legal move” precondition.
+
+- Source: `dos8086/othello_movegen_v33.asm`.
+- Size: **42 bytes**; SHA-256: `7a236eb0826cdf2dad6253b4329e97540df13b2336d96d23a669ede2a312a177`.
+- Preconditions: Intel 8086; ES=DS, DF=0; normalized 10×10 mailbox at DS:1000h; empty=1, own=0, opponent=80h, border=2; the first empty square encountered by `REPNE SCASB` must have a legal bracket in at least one direction.
+- Result: DI points one byte past that first empty square. If the first empty square is not legal, or no empty square exists, the result is undefined. It cannot report PASS or END and has no fallback to a later empty square.
+- Verification: 146 seeded game positions satisfying the first-empty-is-legal precondition and all 19 directional/ray-length cases passed. NASM default and `-Ox` outputs were byte-identical.
+- GitHub Actions: [v24–v33 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51950236874).
+
+Build this specialized profile with `nasm -f bin -o othello-v33.com programs/othello/dos8086/othello_movegen_v33.asm`. The normal 47-byte v30 and 45-byte v32 profiles remain available for their broader contracts.
