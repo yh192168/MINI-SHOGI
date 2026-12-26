@@ -114,7 +114,7 @@ v22 is intentionally retained in the repository and assembled/disassembled in CI
 - Execution contract is unchanged from v23: Intel 8086, flat DOS COM, DS mailbox at 1000h, ES=DS, DF=0; empty=1, own=0, opponent=80h, border=2. DI is one byte past the selected legal square, or 1064h when there is no legal move.
 
 
-## v25–v29 standalone COM reduction — 52 to 49 bytes
+## v25–v30 standalone COM reduction — 52 to 47 bytes
 
 The original 54-byte v24 program was further reduced without changing its caller contract (8086 instruction set, flat DOS COM, normalized 10×10 mailbox at DS:1000h, ES=DS, DF=0, empty=1, own=0, opponent=80h, border=2; DI returns one byte past the selected square or 1064h for NO_MOVE).
 
@@ -125,7 +125,8 @@ The original 54-byte v24 program was further reduced without changing its caller
 | v26 | 52 | Start scan after the known first border byte; no size improvement |
 | v27 | 51 | Put the ray pointer in BX to use shorter 8086 `[BX]` memory operands |
 | v28 | 50 | Compare the first adjacent cell directly in memory; move east to the final direction so the terminator restores AL=1 |
-| v29 | **49** | Also compare ray cells directly in memory, replacing `MOV AL,[BX]` + `TEST AL,AL` with `CMP byte [BX],0` |
+| v29 | 49 | Also compare ray cells directly in memory, replacing `MOV AL,[BX]` + `TEST AL,AL` with `CMP byte [BX],0` |
+| v30 | **47** | Route the first-neighbor and ray-stop branches directly, removing the intermediate advance label and unconditional direction jump |
 
 - v29 SHA-256: `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4`.
 - NASM 3.01 default and `-Ox` output are byte-identical.
@@ -133,7 +134,7 @@ The original 54-byte v24 program was further reduced without changing its caller
 - GitHub Actions: [v24–v29 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51945406808).
 - Rebuild the current minimum with `sh programs/othello/dos8086/build.sh`; it emits `othello-v29.com` and rejects any size other than 49 bytes.
 
-The v24 source remains in the repository as the 54-byte baseline; v25–v29 preserve its DOS COM execution contract. These remain position selectors, not complete interactive Othello games, and no Guinness record is claimed.
+The v24 source remains in the repository as the 54-byte baseline; v25–v30 preserve its DOS COM execution contract. These remain position selectors, not complete interactive Othello games, and no Guinness record is claimed.
 
 
 ## v30 — 47-byte standalone COM
@@ -149,3 +150,16 @@ v30 reduces the verified v29 image from 49 to **47 bytes** while preserving the 
 - Verification: 737 game positions and 19 directional/ray-length cases passed for both outputs.
 - GitHub Actions: [v24–v30 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51945945834).
 - Build the current minimum with `sh programs/othello/dos8086/build.sh`; expected output is 47 bytes.
+
+
+## v30 — 47-byte standalone COM
+
+- Source: `othello_movegen_v30.asm`.
+- SHA-256: `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b`.
+- The first adjacent-cell comparison branches directly to the next direction when it is not an opponent disc.
+- During ray traversal, the sign and zero flags distinguish opponent (negative, continue), own (zero, legal move), and empty/border (positive, next direction).
+- This removes the intermediate advance label and the extra unconditional jump back to the direction loop.
+- NASM default and `-Ox` outputs are byte-identical.
+- Verification: 737 game positions and 19 directional/ray-length cases passed for both outputs in the dependency-free 8086 subset emulator.
+- GitHub Actions: [v24–v30 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51946085656).
+- Default standalone build: `sh programs/othello/dos8086/build.sh`; expected output is `othello-v30.com`, 47 bytes.
