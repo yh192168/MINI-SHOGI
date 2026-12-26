@@ -7,6 +7,7 @@ emulator. The rules oracle is independent of the assembly implementation.
 """
 from __future__ import annotations
 
+import hashlib
 import random
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ LOAD = 0x0100
 BOARD = 0x1000
 BOARD_SIZE = 100
 NO_MOVE = 0x1064
+EXPECTED_SHA256 = "3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f"
 DIRECTIONS = (
     (-1, -1), (-1, 0), (-1, 1), (0, -1),
     (0, 1), (1, -1), (1, 0), (1, 1),
@@ -220,6 +222,9 @@ def main(filename: str) -> None:
     program = Path(filename).read_bytes()
     if len(program) != 54:
         raise SystemExit(f"v24 size mismatch: {len(program)} bytes (expected 54)")
+    digest = hashlib.sha256(program).hexdigest()
+    if digest != EXPECTED_SHA256:
+        raise SystemExit(f"v24 image hash changed: {digest}")
     count = 0
     rays = 0
 
@@ -268,7 +273,7 @@ def main(filename: str) -> None:
 
     print(
         f"Othello DOS COM v24: PASS ({len(program)} bytes, "
-        f"{count} game positions, {rays} directional-ray cases; stdlib only)"
+        f"{count} game positions, {rays} directional-ray cases; stdlib only; SHA-256 {digest})"
     )
 
 
