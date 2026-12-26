@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Dependency-free 8086 subset emulator and differential test for Othello COM v24.
+
+Only Python's standard library is used. The interpreter implements the exact
+8086 instructions emitted by the 54-byte v24 image; it is not a general CPU
+emulator. The rules oracle is independent of the assembly implementation.
+"""
+from __future__ import annotations
+
+import random
+import sys
+from pathlib import Path
+
+LOAD = 0x0100
+BOARD = 0x1000
+BOARD_SIZE = 100
+NO_MOVE = 0x1064
+DIRECTIONS = (
+    (-1, -1), (-1, 0), (-1, 1), (0, -1),
+    (0, 1), (1, -1), (1, 0), (1, 1),
+)
+
+
+def initial() -> list[str]:
+    board = ["."] * 64
+    board[27] = board[36] = "X"
+    board[28] = board[35] = "O"
+    return board
+
+
+def legal(board: list[str], side: str) -> list[int]:
+    other = "O" if side == "X" else "X"
+    moves = []
+    for square, cell in enumerate(board):
+        if cell != ".":
+            continue
+        row, col = divmod(square, 8)
+        for dr, dc in DIRECTIONS:
+            r, c = row + dr, col + dc
+            seen = False
+            while 0 <= r < 8 and 0 <= c < 8 and board[r * 8 + c] == other:
+                seen = True
+                r += dr
+                c += dc
+            if seen and 0 <= r < 8 and 0 <= c < 8 and board[r * 8 + c] == side:
+                moves.append(square)
+                break
+    return moves
+
+
+def play(board: list[str], side: str, square: int) -> list[str]:
+    other = "O" if side == "X" else "X"
+    result = board[:]
+    result[square] = side
+    row, col = divmod(square, 8)
+    for dr, dc in DIRECTIONS:
+        r, c = row + dr, col + dc
+        line = []
+        while 0 <= r < 8 and 0 <= c < 8 and result[r * 8 + c] == other:
+            line.append(r * 8 + c)
+            r += dr
+            c += dc
+        if line and 0 <= r < 8 and 0 <= c < 8 and result[r * 8 + c] == side:
+            for target in line:
+                result[target] = side
+    return result
+
+
+def mailbox(board: list[str], side: str) -> bytes:
+    cells = bytearray([2] * BOARD_SIZE)
+    for row in range(8):
+        for col in range(8):
+            value = board[row * 8 + col]
+            tag = 1 if value == "." else (0 if value == side else 0x80)
+            cells[(row + 1) * 10 + col + 1] = tag
+    return bytes(cells)
+
+
+class ComV24:
+    """Small interpreter for the exact 8086 opcode subset used by v24."""
+
+    def __init__(self, program: bytes, board: list[str], side: str):
+        if len(program) != 54:
+            raise AssertionError(f"expected v24 to be 54 bytes, got {len(program)}")
+        self.mem = bytearray([0xA5]) * 0x10000
+        self.mem[LOAD:LOAD + len(program)] = program
+        self.mem[0:2] = b"\xcd\x20"  # DOS PSP's RET-to-INT-20h convention
+        self.mem[0xFFFE:0x10000] = b"\0\0"
+        self.mem[BOARD:BOARD + BOARD_SIZE] = mailbox(board, side)
+        # Poison all general registers. v24 explicitly establishes AL/CX/DI.
+        self.reg = [0xA55A, 0xC33C, 0x3CC3, 0x5AA5,
+                    0xFFFE, 0xF00D, 0x9696, 0x6969]
+        self.ip = LOAD
+        self.zf = False
+        self.sf = False
+        self.df = False  # v24's documented entry precondition
+        self.stopped = False
+        self.steps = 0
+
+    def fetch8(self) -> int:
+        value = self.mem[self.ip]
+        self.ip = (self.ip + 1) & 0xFFFF
+        return value
+
+    def fetch16(self) -> int:
+        lo = self.fetch8()
+        return lo | (self.fetch8() << 8)
+
+    def set_al(self, value: int) -> None:
+        self.reg[0] = (self.reg[0] & 0xFF00) | (value & 0xFF)
+
+    def al(self) -> int:
+        return self.reg[0] & 0xFF
+
+    def flags(self, value: int, bits: int = 8) -> None:
+        mask = (1 << bits) - 1
+        value &= mask
+        self.zf = value == 0
+        self.sf = bool(value & (1 << (bits - 1)))
+
+    def branch(self, condition: bool) -> None:
+        delta = self.fetch8()
+        if delta & 0x80:
+            delta -= 0x100
+        if condition:
+            self.ip = (self.ip + delta) & 0xFFFF
+
+    def run(self) -> int:
+        while not self.stopped:
+            self.steps += 1
+            if self.steps > 100000:
+                raise AssertionError("v24 exceeded the 8086 instruction budget")
+            at = self.ip
+            op = self.fetch8()
+
+            if op == 0xB0:                  # MOV AL, imm8
+                self.set_al(self.fetch8())
+            elif op == 0xB9:                # MOV CX, imm16
+                self.reg[1] = self.fetch16()
+            elif op == 0xBF:                # MOV DI, imm16
+                self.reg[7] = self.fetch16()
+            elif op == 0xF2:                # REPNE SCASB
+                if self.fetch8() != 0xAE:
+                    raise AssertionError("unsupported REP opcode")
+                while self.reg[1]:
+                    address = self.reg[7]
+                    value = self.mem[address]
+                    self.reg[7] = (address + (-1 if self.df else 1)) & 0xFFFF
+                    self.reg[1] = (self.reg[1] - 1) & 0xFFFF
+                    self.flags(self.al() - value)
+                    if self.zf:
+                        break
+            elif op == 0x75:                # JNZ rel8
+                self.branch(not self.zf)
+            elif op == 0xBE:                # MOV SI, imm16
+                self.reg[6] = self.fetch16()
+            elif op == 0xAC:                # LODSB
+                self.set_al(self.mem[self.reg[6]])
+                self.reg[6] = (self.reg[6] + (-1 if self.df else 1)) & 0xFFFF
+            elif op == 0x3C:                # CMP AL, imm8
+                value = self.fetch8()
+                self.flags(self.al() - value)
+            elif op == 0x74:                # JZ rel8
+                self.branch(self.zf)
+            elif op == 0x98:                # CBW
+                al = self.al()
+                self.reg[0] = (0xFF00 if al & 0x80 else 0) | al
+            elif op == 0x93:                # XCHG AX, BX
+                self.reg[0], self.reg[3] = self.reg[3], self.reg[0]
+            elif op == 0x8D:                # LEA BP, [DI+BX]
+                if self.fetch8() != 0x29:
+                    raise AssertionError("unexpected LEA addressing mode")
+                self.reg[5] = (self.reg[7] + self.reg[3]) & 0xFFFF
+            elif op == 0x8A:                # MOV AL, [DI+BX] or MOV AL, [BP+0]
+                modrm = self.fetch8()
+                if modrm == 0x01:
+                    address = (self.reg[7] + self.reg[3]) & 0xFFFF
+                elif modrm == 0x46 and self.fetch8() == 0:
+                    address = self.reg[5]
+                else:
+                    raise AssertionError(f"unsupported MOV addressing byte {modrm:#x}")
+                self.set_al(self.mem[address])
+            elif op == 0x43:                # INC BX
+                self.reg[3] = (self.reg[3] + 1) & 0xFFFF
+                self.flags(self.reg[3], 16)
+            elif op == 0x84:                # TEST AL, AL
+                if self.fetch8() != 0xC0:
+                    raise AssertionError("unexpected TEST operands")
+                self.flags(self.al())
+            elif op == 0x79:                # JNS rel8
+                self.branch(not self.sf)
+            elif op == 0x01:                # ADD BP, BX
+                if self.fetch8() != 0xDD:
+                    raise AssertionError("unexpected ADD operands")
+                self.reg[5] = (self.reg[5] + self.reg[3]) & 0xFFFF
+                self.flags(self.reg[5], 16)
+            elif op == 0x78:                # JS rel8
+                self.branch(self.sf)
+            elif op == 0xEB:                # JMP rel8
+                self.branch(True)
+            elif op == 0xC3:                # RET near
+                sp = self.reg[4]
+                self.ip = self.mem[sp] | (self.mem[(sp + 1) & 0xFFFF] << 8)
+                self.reg[4] = (sp + 2) & 0xFFFF
+            elif op == 0xCD:                # INT 20h from DOS PSP
+                if self.fetch8() != 0x20 or self.ip != 2:
+                    raise AssertionError("unexpected software interrupt")
+                self.stopped = True
+            else:
+                raise AssertionError(f"unsupported 8086 opcode {op:#04x} at COM+{at - LOAD:#x}")
+
+        return self.reg[7]
+
+
+def run(program: bytes, board: list[str], side: str) -> int:
+    return ComV24(program, board, side).run()
+
+
+def main(filename: str) -> None:
+    program = Path(filename).read_bytes()
+    if len(program) != 54:
+        raise SystemExit(f"v24 size mismatch: {len(program)} bytes (expected 54)")
+    count = 0
+    rays = 0
+
+    # All eight rays and each ray length that fits from a central square.
+    for dr, dc in DIRECTIONS:
+        row, col = 3, 3
+        length = 1
+        while 0 <= row + (length + 1) * dr < 8 and 0 <= col + (length + 1) * dc < 8:
+            board = ["."] * 64
+            for step in range(1, length + 1):
+                board[(row + step * dr) * 8 + col + step * dc] = "O"
+            board[(row + (length + 1) * dr) * 8 + col + (length + 1) * dc] = "X"
+            expected = BOARD + (row + 1) * 10 + col + 2
+            got = run(program, board, "X")
+            if got != expected:
+                raise AssertionError(
+                    f"ray {(dr, dc)} length {length}: expected DI={expected:#x}, got {got:#x}"
+                )
+            rays += 1
+            length += 1
+
+    # Complete seeded games; test every selected move, forced pass, and END.
+    for seed in range(12):
+        rng = random.Random(0x192 + seed)
+        board, side = initial(), "X"
+        for turn in range(130):
+            moves = legal(board, side)
+            expected = BOARD + ((min(moves) // 8 + 1) * 10 + (min(moves) % 8) + 2) if moves else NO_MOVE
+            got = run(program, board, side)
+            if got != expected:
+                raise AssertionError(
+                    f"seed={seed} turn={turn} side={side}: expected DI={expected:#x}, "
+                    f"got {got:#x}; board={''.join(board)}"
+                )
+            count += 1
+            if not moves:
+                other = "O" if side == "X" else "X"
+                if not legal(board, other):
+                    break
+                side = other
+            else:
+                board = play(board, side, rng.choice(moves))
+                side = "O" if side == "X" else "X"
+        else:
+            raise AssertionError(f"seed {seed}: game did not terminate")
+
+    print(
+        f"Othello DOS COM v24: PASS ({len(program)} bytes, "
+        f"{count} game positions, {rays} directional-ray cases; stdlib only)"
+    )
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO_V24.COM")
+    main(sys.argv[1])
