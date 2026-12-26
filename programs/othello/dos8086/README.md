@@ -163,3 +163,15 @@ v30 reduces the verified v29 image from 49 to **47 bytes** while preserving the 
 - Verification: 737 game positions and 19 directional/ray-length cases passed for both outputs in the dependency-free 8086 subset emulator.
 - GitHub Actions: [v24–v30 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51946085656).
 - Default standalone build: `sh programs/othello/dos8086/build.sh`; expected output is `othello-v30.com`, 47 bytes.
+
+
+## v31 — same 47-byte size, alternate first-neighbor test
+
+v31 replaces the v30 first-neighbor `CMP byte [BX],80h` with `TEST byte [BX],80h` and branches on the sign flag. This is functionally equivalent for the fixed cell tags, but both 8086 instructions encode in three bytes, so v31 remains **47 bytes** and does not replace v30.
+
+- SHA-256: `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc`.
+- NASM default and `-Ox` outputs are identical.
+- Both outputs passed 737 game positions and 19 directional/ray-length cases.
+- GitHub Actions: [v24–v31 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51946884374).
+
+v30 remains the default 47-byte implementation because this alternate encoding did not reduce the file size.
