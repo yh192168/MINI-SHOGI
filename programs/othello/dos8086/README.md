@@ -163,6 +163,7 @@ v30 reduces the verified v29 image from 49 to **47 bytes** while preserving the 
 - Verification: 737 game positions and 19 directional/ray-length cases passed for both outputs in the dependency-free 8086 subset emulator.
 - GitHub Actions: [v24–v30 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51946085656).
 - Default standalone build: `sh programs/othello/dos8086/build.sh`; expected output is `othello-v30.com`, 47 bytes.
+- v31 is a same-size 47-byte alternative. It tests the opponent sign bit with `TEST byte [BX],0x80` rather than comparing the byte against `0x80`; NASM default and `-Ox` images both passed the same 737-position and 19-ray tests. It did not replace v30 because it is not smaller.
 
 
 ## v31 — same 47-byte size, alternate first-neighbor test
