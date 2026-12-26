@@ -49,29 +49,29 @@ for version in 24 25 26 27 28 29 30 31 32 33 34 35 36; do
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$image" "$expected" legal-only
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$ox_image" "$expected" legal-only
     elif [ "$version" = 33 ] || [ "$version" = 34 ]; then
-        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected" first-empty-legal
-        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected" first-empty-legal
+        python3 "$HERE/../tests/dos8086_minimal_test.py" $image "$expected" first-empty-legal
+        python3 "$HERE/../tests/dos8086_minimal_test.py" $ox_image "$expected" first-empty-legal
     elif [ "$version" = 35 ]; then
-        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected" first-empty-preloaded-direction
-        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected" first-empty-preloaded-direction
+        python3 "$HERE/../tests/dos8086_minimal_test.py" $image "$expected" first-empty-preloaded-direction
+        python3 "$HERE/../tests/dos8086_minimal_test.py" $ox_image "$expected" first-empty-preloaded-direction
     elif [ "$version" = 36 ]; then
-        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected" preloaded-first-empty-scan
-        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected" preloaded-first-empty-scan
+        python3 "$HERE/../tests/dos8086_minimal_test.py" $image "$expected" preloaded-first-empty-scan
+        python3 "$HERE/../tests/dos8086_minimal_test.py" $ox_image "$expected" preloaded-first-empty-scan
     else
-        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected"
-        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected"
+        python3 "$HERE/../tests/dos8086_minimal_test.py" $image "$expected"
+        python3 "$HERE/../tests/dos8086_minimal_test.py" $ox_image "$expected"
     fi
 done
 
 printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24, v25, v26, v27, v28, v29, v30, v31, v32, v33, v34, v35, and v36.'
 if command -v sha256sum >/dev/null 2>&1; then
     for version in 24 25 26 27 28 29 30 31 32 33 34; do
-        sha256sum "$TMP/v$version.com"
+        sha256sum $image
     done
     sha256sum "$TMP/v35.bin" "$TMP/v36.bin"
 elif command -v shasum >/dev/null 2>&1; then
     for version in 24 25 26 27 28 29 30 31 32 33 34; do
-        shasum -a 256 "$TMP/v$version.com"
+        shasum -a 256 $image
     done
     shasum -a 256 "$TMP/v35.bin" "$TMP/v36.bin"
 fi
