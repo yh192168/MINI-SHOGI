@@ -65,13 +65,13 @@
       "spec": "programs/othello/SPEC.md",
       "path": "programs/othello",
       "verified_candidate": {
-        "bytes": 49,
+        "bytes": 47,
         "platform": "Intel 8086 real mode / DOS COM",
         "format": "flat DOS COM",
         "profile": "caller-supplied normalized Othello 10x10 mailbox; first legal move selector",
-        "sha256": "856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4",
+        "sha256": "25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b",
         "toolchain": "NASM 3.01; default and -Ox output identical",
-        "verification": "737 deterministic game positions and 19 directional/ray-length cases passed in dependency-free Python 8086 subset emulator against independent Othello rules oracle; GitHub Actions run 51945406808",
+        "verification": "737 deterministic game positions and 19 directional/ray-length cases passed in dependency-free Python 8086 subset emulator against independent Othello rules oracle; GitHub Actions run 51945945834",
         "preconditions": "ES=DS, DF=0; normalized 10x10 mailbox at DS:1000h; empty=1, own=0, opponent=0x80, border=2",
         "result": "DI points one byte past first legal square; 1064h means NO_MOVE",
         "scope": "Position selector only; does not apply flips, retain match history, or render a game"
@@ -151,6 +151,14 @@
           "format": "flat DOS COM",
           "profile": "v28 direct memory comparison of first adjacent cell; same mailbox/result contract",
           "sha256": "65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6"
+        },
+        {
+          "bytes": 49,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v29 direct-memory compare in first-neighbor and ray-walk checks; same mailbox/result contract",
+          "sha256": "856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4",
+          "verification": "737 deterministic game positions and 19 directional/ray-length cases; superseded by smaller v30"
         }
       ]
     },
