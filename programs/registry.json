@@ -185,6 +185,15 @@
           "profile": "v31 TEST-based first-adjacent opponent bit check; same 8086 mailbox/result contract as v30; ties at 47 bytes",
           "sha256": "b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc",
           "verification": "737 deterministic game positions and 19 directional/ray-length cases passed in default and -Ox NASM builds; no size reduction vs v30; GitHub Actions run 51946884374"
+        },
+        {
+          "bytes": 42,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v34 alternate first-empty-legal path using direct [DI+BP] accesses; requires SS=DS in addition to ES=DS and DF=0; no NO_MOVE; tied in size with v33",
+          "sha256": "2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770",
+          "toolchain": "NASM 3.01; default and -Ox outputs byte-identical",
+          "verification": "146 seeded game positions satisfying first-empty-is-legal precondition and 19 directional/ray-length cases passed; GitHub Actions run 51950870001; same 42-byte size as v33"
         }
       ]
     },
