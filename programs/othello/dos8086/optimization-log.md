@@ -54,6 +54,7 @@ All six files are standalone flat DOS COM binaries and retain the same caller co
 | v28 | 50 | `65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6` | PASS; first neighbor compared in memory |
 | v29 | 49 | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` | PASS; direct memory compares throughout ray walk |
 | v30 | **47** | `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b` | PASS; direct flag routing removes the advance jump |
+| v31 | 47 | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` | PASS; TEST-based first-neighbor check; no size reduction |
 
 ### v25–v29 reductions
 
@@ -77,3 +78,12 @@ v30 rearranges the loop so both routes to the next direction are short condition
 - Caller contract unchanged from v24: ES=DS, DF=0, normalized 10×10 mailbox at DS:1000h; DI points one byte past the selected move or 1064h when no move exists.
 
 This is the current verified standalone DOS COM minimum in this repository; it is not a Guinness-certified record.
+
+
+### v31 — 47-byte tied alternative
+
+v31 substitutes `TEST byte [BX],0x80` plus `JNS` for v30's `CMP byte [BX],0x80` plus `JNE`. With the fixed cell encoding (opponent=0x80, all other tags have bit 7 clear), the branch behavior is equivalent. On 8086, both `TEST r/m8,imm8` and `CMP r/m8,imm8` occupy three bytes, so v31 remains 47 bytes. The default build remains v30.
+
+- SHA-256: `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc`.
+- Verification: 737 game positions and 19 directional/ray-length cases passed in both NASM modes.
+- GitHub Actions: [51946884374](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51946884374).
