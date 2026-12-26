@@ -214,3 +214,16 @@ v34 uses direct `[DI+BP]` operands and keeps the ray step in BX. It also measure
 - This is a same-size alternative, not a replacement for the 42-byte v33 profile.
 
 This is a specialized minimum-size profile. Use v30 (47 bytes) when the caller needs a NO_MOVE result, or v32 (45 bytes) when only the existence of some legal move is guaranteed.
+
+
+## v34 — 42-byte SS=DS alternate
+
+v34 uses the combined `[DI+BP]` addressing form for ray reads and keeps the current relative square in BP. It relies on the standard DOS COM startup arrangement `SS=DS`. The change does **not** reduce the 42-byte v33 image.
+
+- Source: `othello_movegen_v34.asm`.
+- Size: **42 bytes**; SHA-256: `2170f418924a4bb862c1ceeed85c8f8993b8a26070b1177d76c338d943e36770`.
+- Preconditions: first empty square encountered by `REPNE SCASB` is legal; ES=DS=SS; DF=0; normalized mailbox tags unchanged.
+- Verification: 146 first-empty-legal game positions and 19 directional/ray cases passed in both NASM default and `-Ox` builds.
+- GitHub Actions: [v24–v34 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51950870001).
+
+v33 remains the simpler 42-byte implementation with fewer caller segment assumptions. v34 is retained as a measured same-size alternative.
