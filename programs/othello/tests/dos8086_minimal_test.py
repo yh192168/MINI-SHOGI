@@ -173,14 +173,24 @@ class ComOthello8086:
                 self.reg[0] = (0xFF00 if al & 0x80 else 0) | al
             elif op == 0x93:                # XCHG AX, BX
                 self.reg[0], self.reg[3] = self.reg[3], self.reg[0]
-            elif op == 0x8D:                # LEA BP, [DI+BX]
-                if self.fetch8() != 0x29:
+            elif op == 0x95:                # XCHG AX, BP
+                self.reg[0], self.reg[5] = self.reg[5], self.reg[0]
+            elif op == 0x8D:                # LEA BP, [DI+BX] or BX, [DI+BP]
+                modrm = self.fetch8()
+                if modrm == 0x29:
+                    self.reg[5] = (self.reg[7] + self.reg[3]) & 0xFFFF
+                elif modrm == 0x1B:
+                    self.reg[3] = (self.reg[7] + self.reg[5]) & 0xFFFF
+                else:
                     raise AssertionError("unexpected LEA addressing mode")
-                self.reg[5] = (self.reg[7] + self.reg[3]) & 0xFFFF
             elif op == 0x8A:                # MOV AL, [DI+BX] or MOV AL, [BP+0]
                 modrm = self.fetch8()
                 if modrm == 0x01:
                     address = (self.reg[7] + self.reg[3]) & 0xFFFF
+                elif modrm == 0x03:
+                    address = (self.reg[7] + self.reg[5]) & 0xFFFF
+                elif modrm == 0x07:
+                    address = self.reg[3]
                 elif modrm == 0x46 and self.fetch8() == 0:
                     address = self.reg[5]
                 else:
@@ -189,17 +199,25 @@ class ComOthello8086:
             elif op == 0x43:                # INC BX
                 self.reg[3] = (self.reg[3] + 1) & 0xFFFF
                 self.flags(self.reg[3], 16)
+            elif op == 0x45:                # INC BP
+                self.reg[5] = (self.reg[5] + 1) & 0xFFFF
+                self.flags(self.reg[5], 16)
             elif op == 0x84:                # TEST AL, AL
                 if self.fetch8() != 0xC0:
                     raise AssertionError("unexpected TEST operands")
                 self.flags(self.al())
             elif op == 0x79:                # JNS rel8
                 self.branch(not self.sf)
-            elif op == 0x01:                # ADD BP, BX
-                if self.fetch8() != 0xDD:
+            elif op == 0x01:                # ADD BP, BX or BX, BP
+                modrm = self.fetch8()
+                if modrm == 0xDD:
+                    self.reg[5] = (self.reg[5] + self.reg[3]) & 0xFFFF
+                    self.flags(self.reg[5], 16)
+                elif modrm == 0xEB:
+                    self.reg[3] = (self.reg[3] + self.reg[5]) & 0xFFFF
+                    self.flags(self.reg[3], 16)
+                else:
                     raise AssertionError("unexpected ADD operands")
-                self.reg[5] = (self.reg[5] + self.reg[3]) & 0xFFFF
-                self.flags(self.reg[5], 16)
             elif op == 0x78:                # JS rel8
                 self.branch(self.sf)
             elif op == 0xEB:                # JMP rel8
