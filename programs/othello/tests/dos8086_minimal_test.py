@@ -367,11 +367,11 @@ def main(filename: str, expected_size: int = 54, legal_only: bool = False, first
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3, 4):
-        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.COM [expected-bytes] [legal-only|first-empty-legal|first-empty-preloaded-direction|preloaded-first-empty-scan]")
+        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.BIN [expected-bytes] [legal-only|first-empty-legal|first-empty-preloaded-direction|preloaded-first-empty-scan|fallthrough-register-preloaded]")
     expected_size = int(sys.argv[2]) if len(sys.argv) >= 3 else 54
     mode = sys.argv[3] if len(sys.argv) == 4 else ""
     legal_only = mode == "legal-only"
-    first_empty_legal = mode in ("first-empty-legal", "first-empty-preloaded-direction", "preloaded-first-empty-scan")
+    first_empty_legal = mode in ("first-empty-legal", "first-empty-preloaded-direction", "preloaded-first-empty-scan", "fallthrough-register-preloaded")
     preloaded_direction = mode in ("first-empty-preloaded-direction", "preloaded-first-empty-scan")
     preloaded_scan_state = mode in ("preloaded-first-empty-scan", "fallthrough-register-preloaded")
     fallthrough = mode == "fallthrough-register-preloaded"
