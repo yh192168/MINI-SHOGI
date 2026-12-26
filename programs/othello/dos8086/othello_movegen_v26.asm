@@ -11,7 +11,7 @@ board equ 0x1000
 
 start:
     mov ax,board+1
-    xchg ax,di
+    mov di,ax
     mov cx,99
 .scan:
     repne scasb
