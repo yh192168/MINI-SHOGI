@@ -21,7 +21,7 @@ command -v python3 >/dev/null 2>&1 || {
 
 # Keep v24-v30 as historical checkpoints and compare v31 under the same
 # caller contract and independent rules oracle.
-for version in 24 25 26 27 28 29 30 31 32; do
+for version in 24 25 26 27 28 29 30 31 32 33; do
     nasm -f bin -o "$TMP/v$version.com" "$HERE/othello_movegen_v$version.asm"
     nasm -Ox -f bin -o "$TMP/v$version-ox.com" "$HERE/othello_movegen_v$version.asm"
     cmp "$TMP/v$version.com" "$TMP/v$version-ox.com"
@@ -35,19 +35,23 @@ for version in 24 25 26 27 28 29 30 31 32; do
         30) expected=47 ;;
         31) expected=47 ;;
         32) expected=45 ;;
+        33) expected=42 ;;
     esac
     if [ "$version" = 32 ]; then
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected" legal-only
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected" legal-only
+    elif [ "$version" = 33 ]; then
+        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected" first-empty-legal
+        python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected" first-empty-legal
     else
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected"
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version-ox.com" "$expected"
     fi
 done
 
-printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24, v25, v26, v27, v28, v29, v30, v31, and v32.'
+printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24, v25, v26, v27, v28, v29, v30, v31, v32, and v33.'
 if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com "$TMP"/v28.com "$TMP"/v29.com "$TMP"/v30.com "$TMP"/v31.com "$TMP"/v32.com
+    sha256sum "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com "$TMP"/v28.com "$TMP"/v29.com "$TMP"/v30.com "$TMP"/v31.com "$TMP"/v32.com "$TMP"/v33.com
 elif command -v shasum >/dev/null 2>&1; then
     shasum -a 256 "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com "$TMP"/v28.com "$TMP"/v29.com "$TMP"/v30.com "$TMP"/v31.com
 fi
