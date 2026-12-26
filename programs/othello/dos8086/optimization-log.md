@@ -1,4 +1,4 @@
-# Othello DOS COM size optimization log — v21 to v23
+# Othello DOS COM size optimization log — v21 to v29
 
 All measurements below use NASM 3.01, `nasm -f bin`, a flat 8086 DOS COM image with `org 100h`, and the complete assembled code+data image. Default and `-Ox` outputs are identical for the passing candidates.
 
@@ -39,3 +39,26 @@ The program chooses the first legal square in row-major order. It does not apply
 The Othello project README, DOS COM experiment README, registry entry, repository overview, and project website were synchronized to identify v23 as the 57-byte verified standalone candidate. The Linux compact binary profile remains separately listed at 520 bytes. These are distinct executable contracts and must not be ranked as equivalent builds.
 
 For v23 callers, subtract 1001h from DI to obtain the selected 10×10 mailbox cell index (11–88). The no-move sentinel is the distinct absolute pointer 1064h.
+
+
+## v24–v29: 54 → 49 bytes
+
+All six files are standalone flat DOS COM binaries and retain the same caller contract. NASM 3.01 default and `-Ox` outputs are identical. The independent standard-library test interpreter compares every candidate against the same Python Othello rules oracle over 737 seeded game positions and 19 directional/ray-length cases.
+
+| Version | Bytes | SHA-256 | Result |
+|---|---:|---|---|
+| v24 | 54 | `3817b659ef03dfecea8cc8b787774ce0d5f5bf2d3e031044ae7fec0f3969584f` | Baseline |
+| v25 | 52 | `62aba238054bc0418ec2b1e7bb920716756c2488c99a364be470e3ac600085b9` | PASS; INC flag as direction sentinel |
+| v26 | 52 | `b2d07290a8dcef52e433dbf09fa4bcd180c1f32367f96b02e3a050961ba00541` | PASS; scan starts after known border byte |
+| v27 | 51 | `974570a304a8e679115660e4e6513ed5a60a2847125d7418a2e97fe2fe04d60a` | PASS; BX-based ray pointer |
+| v28 | 50 | `65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6` | PASS; first neighbor compared in memory |
+| v29 | **49** | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` | PASS; direct memory compares throughout ray walk |
+
+### v25–v29 reductions
+
+- v25 reuses the zero flag created by `INC BX` to recognize the `-1` table terminator. This removes an explicit comparison against the prior scan marker.
+- v27 keeps the signed ray delta in BP and the advancing ray pointer in BX. The 8086 `[BX]` addressing form is shorter than the `[BP]` form, which requires a displacement byte.
+- v28 compares the first adjacent cell using `CMP byte [BX],0x80`, avoiding an intermediate `MOV AL` and `TEST AL,AL`. The direction order puts east immediately before the `-1` terminator; this leaves AL=1 for the next `SCASB` scan.
+- v29 uses `CMP byte [BX],0` for each subsequent ray cell, replacing `MOV AL,[BX` + `TEST AL,AL` with one direct memory compare. The sign and zero flags preserve the opponent/own/empty branch logic.
+
+The v26 and v28 source files remain as separately measured checkpoints; v29 is the smallest passing standalone COM candidate currently in this series. GitHub Actions run [51945406808](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51945406808) passed both NASM modes, all 737 game positions, and all 19 directional cases for each candidate.
