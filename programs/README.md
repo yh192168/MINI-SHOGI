@@ -5,7 +5,7 @@ Each entry is an independent, Guinness-oriented engineering project. The final o
 | ID | Program | Category | Work directory | Current status |
 |---|---|---|---|---|
 | shogi | Japanese Shogi | Board game | [shogi](shogi/README.md) | 145 B DOS COM pseudo-legal generator; 100 B target; 5,264 B freestanding Linux x86-64 standard-start USI player |
-| othello | Othello / Reversi | Board game | [othello](othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **49 B** DOS COM v29 selector; 115 B PASS/END DOS profile; full reference game engine |
+| othello | Othello / Reversi | Board game | [othello](othello/README.md) | **424 B** freestanding Linux x86-64 binary selector; **47 B** DOS COM v30 selector; 115 B PASS/END DOS profile; full reference game engine |
 | chess | Chess | Board game | [chess](chess/README.md) | 3,536 B stripped freestanding Linux x86-64 ELF; perft and 8-valid/7-invalid FEN differential tests |
 | pong | Pong | Computer game | [computer-game/pong](computer-game/pong/README.md) | 1,124 B complete freestanding Linux terminal candidate; PTY-tested |
 | tetris | Tetris | Computer game | [computer-game/tetris](computer-game/tetris/README.md) | 2,072 B freestanding Linux x86-64 terminal candidate; PTY-tested |
