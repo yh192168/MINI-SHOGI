@@ -241,3 +241,18 @@ v35 removes the 3-byte `MOV SI,directions` initialization from v33. The caller m
 - GitHub Actions: [v24–v35 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51951549434).
 
 This is **not a standalone DOS COM executable**. The 39-byte figure excludes the caller-side SI setup and wrapper. Use v33 for a standalone COM with the same first-empty-legal condition, or v30/v32 for broader standalone contracts.
+
+
+## v36 — 31-byte fully register-preloaded payload
+
+v36 removes the initial setup of AL, CX, and DI from v35. The caller prepares AL=1, CX=100, DI=1000h, and SI=the embedded direction table address before transferring control to the payload.
+
+- Source: `othello_movegen_v36.asm`.
+- Size: **31 bytes**; SHA-256: `b2c4bec30a2190a36c54084df540105ccc49d05ef7db3c93cccd37091bb2fe9f`.
+- Preconditions: AL=1; CX=100; DI=1000h; SI points to `directions`; ES=DS; DF=0; first empty mailbox square is legal.
+- Result: DI points one byte past the first empty square. No fallback or NO_MOVE result.
+- Tests: 146 positions satisfying the preconditions and 19 directional/ray cases passed for NASM default and `-Ox`.
+- GitHub Actions: [v24–v36 profile comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51952095483).
+- Build: `sh programs/othello/dos8086/build-register-preloaded.sh`.
+
+This is a callable code payload rather than a standalone DOS COM. The 31-byte count excludes the caller's register-preparation instructions.
