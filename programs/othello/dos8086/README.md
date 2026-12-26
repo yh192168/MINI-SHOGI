@@ -258,10 +258,10 @@ v36 removes the initial setup of AL, CX, and DI from v35. The caller prepares AL
 This is a callable code payload rather than a standalone DOS COM. The 31-byte count excludes the caller's register-preparation instructions.
 
 
-## v37 — 30-byte inline fall-through fragment (verification pending)
+## v37 — 30-byte inline fall-through fragment — verified
 
 - Source: `othello_movegen_v37.asm`.
-- Size target: **30 bytes**, including the eight-byte direction table.
+- Size: **30 bytes**, including the eight-byte direction table.
 - Layout: direction table at blob offset 0; entry point at offset 8.
 - Caller preloads AL=1, CX=100, DI=1000h, SI=blob base; ES=DS; DF=0, then jumps to offset 8.
 - The first row-major empty square must already be legal. The fragment has no fallback, NO_MOVE, PASS, or END result.
