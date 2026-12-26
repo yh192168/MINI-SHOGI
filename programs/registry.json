@@ -159,6 +159,14 @@
           "profile": "v29 direct-memory compare in first-neighbor and ray-walk checks; same mailbox/result contract",
           "sha256": "856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4",
           "verification": "737 deterministic game positions and 19 directional/ray-length cases; superseded by smaller v30"
+        },
+        {
+          "bytes": 47,
+          "platform": "Intel 8086 real mode / DOS COM",
+          "format": "flat DOS COM",
+          "profile": "v31 TEST-based first-adjacent opponent bit check; same 8086 mailbox/result contract as v30; ties at 47 bytes",
+          "sha256": "b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc",
+          "verification": "737 deterministic game positions and 19 directional/ray-length cases passed in default and -Ox NASM builds; no size reduction vs v30; GitHub Actions run 51946884374"
         }
       ]
     },
