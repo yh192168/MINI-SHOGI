@@ -19,8 +19,7 @@ command -v python3 >/dev/null 2>&1 || {
     exit 1
 }
 
-# Keep v24-v30 as historical checkpoints and compare v31 under the same
-# caller contract and independent rules oracle.
+# Compare historical full-contract images and two separately scoped fast paths.
 for version in 24 25 26 27 28 29 30 31 32 33; do
     nasm -f bin -o "$TMP/v$version.com" "$HERE/othello_movegen_v$version.asm"
     nasm -Ox -f bin -o "$TMP/v$version-ox.com" "$HERE/othello_movegen_v$version.asm"
@@ -53,5 +52,5 @@ printf '%s\n' 'NASM default and -Ox outputs are byte-identical for v24, v25, v26
 if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com "$TMP"/v28.com "$TMP"/v29.com "$TMP"/v30.com "$TMP"/v31.com "$TMP"/v32.com "$TMP"/v33.com
 elif command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com "$TMP"/v28.com "$TMP"/v29.com "$TMP"/v30.com "$TMP"/v31.com
+    shasum -a 256 "$TMP"/v24.com "$TMP"/v25.com "$TMP"/v26.com "$TMP"/v27.com "$TMP"/v28.com "$TMP"/v29.com "$TMP"/v30.com "$TMP"/v31.com "$TMP"/v32.com "$TMP"/v33.com
 fi
