@@ -139,10 +139,14 @@ class ComOthello8086:
                 self.reg[0] = self.fetch16()
             elif op == 0xB9:                # MOV CX, imm16
                 self.reg[1] = self.fetch16()
-            elif op == 0x89:                # MOV r/m16, r16 (only MOV DI, AX here)
-                if self.fetch8() != 0xC7:
+            elif op == 0x89:                # MOV DI, AX or MOV BX, BP
+                modrm = self.fetch8()
+                if modrm == 0xC7:
+                    self.reg[7] = self.reg[0]
+                elif modrm == 0xEB:
+                    self.reg[3] = self.reg[5]
+                else:
                     raise AssertionError("unsupported MOV register operands")
-                self.reg[7] = self.reg[0]
             elif op == 0xBF:                # MOV DI, imm16
                 self.reg[7] = self.fetch16()
             elif op == 0xF2:                # REPNE SCASB
