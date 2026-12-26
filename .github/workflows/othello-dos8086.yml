@@ -28,10 +28,7 @@ jobs:
           nasm -v
       - name: Build and verify with standard-library Python only
         run: |
-          sh programs/othello/dos8086/test.sh
-          mkdir -p programs/othello/dos8086/build
-          nasm -f bin -o programs/othello/dos8086/build/othello-v24.com programs/othello/dos8086/othello_movegen_v24.asm
-          nasm -Ox -f bin -o programs/othello/dos8086/build/othello-v24-ox.com programs/othello/dos8086/othello_movegen_v24.asm
+          sh programs/othello/dos8086/test.sh programs/othello/dos8086/build
           wc -c programs/othello/dos8086/build/othello-v24.com programs/othello/dos8086/build/othello-v24-ox.com
           sha256sum programs/othello/dos8086/build/othello-v24.com programs/othello/dos8086/build/othello-v24-ox.com
       - name: Upload verified COM images
