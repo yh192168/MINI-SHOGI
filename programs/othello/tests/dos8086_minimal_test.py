@@ -250,7 +250,7 @@ def run(program: bytes, board: list[str], side: str) -> int:
     return ComOthello8086(program, board, side).run()
 
 
-def main(filename: str, expected_size: int = 54, legal_only: bool = False) -> None:
+def main(filename: str, expected_size: int = 54, legal_only: bool = False, first_empty_legal: bool = False) -> None:
     program = Path(filename).read_bytes()
     if len(program) != expected_size:
         raise SystemExit(f"Othello COM size mismatch: {len(program)} bytes (expected {expected_size})")
@@ -265,10 +265,23 @@ def main(filename: str, expected_size: int = 54, legal_only: bool = False) -> No
         row, col = 3, 3
         length = 1
         while 0 <= row + (length + 1) * dr < 8 and 0 <= col + (length + 1) * dc < 8:
-            board = ["."] * 64
-            for step in range(1, length + 1):
-                board[(row + step * dr) * 8 + col + step * dc] = "O"
-            board[(row + (length + 1) * dr) * 8 + col + (length + 1) * dc] = "X"
+            if first_empty_legal:
+                # Make the tested square the only empty cell. Every direction
+                # before the target direction is safely blocked by O then X,
+                # so v33 reaches the target as its first successful ray.
+                board = ["X"] * 64
+                board[row * 8 + col] = "."
+                direction_index = DIRECTIONS.index((dr, dc))
+                for prior_dr, prior_dc in DIRECTIONS[:direction_index]:
+                    board[(row + prior_dr) * 8 + col + prior_dc] = "O"
+                for step in range(1, length + 1):
+                    board[(row + step * dr) * 8 + col + step * dc] = "O"
+                board[(row + (length + 1) * dr) * 8 + col + (length + 1) * dc] = "X"
+            else:
+                board = ["."] * 64
+                for step in range(1, length + 1):
+                    board[(row + step * dr) * 8 + col + step * dc] = "O"
+                board[(row + (length + 1) * dr) * 8 + col + (length + 1) * dc] = "X"
             expected = BOARD + (row + 1) * 10 + col + 2
             got = run(program, board, "X")
             if got != expected:
@@ -284,11 +297,22 @@ def main(filename: str, expected_size: int = 54, legal_only: bool = False) -> No
         board, side = initial(), "X"
         for turn in range(130):
             moves = legal(board, side)
+            first_empty = board.index(".") if "." in board else None
             if legal_only and not moves:
                 other = "O" if side == "X" else "X"
                 if not legal(board, other):
                     break
                 side = other
+                continue
+            if first_empty_legal and (first_empty is None or first_empty not in moves):
+                if not moves:
+                    other = "O" if side == "X" else "X"
+                    if not legal(board, other):
+                        break
+                    side = other
+                else:
+                    board = play(board, side, rng.choice(moves))
+                    side = "O" if side == "X" else "X"
                 continue
 
             expected = BOARD + ((min(moves) // 8 + 1) * 10 + (min(moves) % 8) + 2) if moves else NO_MOVE
@@ -318,7 +342,11 @@ def main(filename: str, expected_size: int = 54, legal_only: bool = False) -> No
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3, 4):
-        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.COM [expected-bytes] [legal-only]")
+        raise SystemExit("usage: dos8086_minimal_test.py OTHELLO.COM [expected-bytes] [legal-only|first-empty-legal]")
     expected_size = int(sys.argv[2]) if len(sys.argv) >= 3 else 54
-    legal_only = len(sys.argv) == 4 and sys.argv[3] == "legal-only"
-    main(sys.argv[1], expected_size, legal_only)
+    mode = sys.argv[3] if len(sys.argv) == 4 else ""
+    legal_only = mode == "legal-only"
+    first_empty_legal = mode == "first-empty-legal"
+    if mode and not (legal_only or first_empty_legal):
+        raise SystemExit("unknown test mode: " + mode)
+    main(sys.argv[1], expected_size, legal_only, first_empty_legal)
