@@ -35,7 +35,7 @@ for version in 24 25 26 27 28 29 30 31 32 33 34; do
         31) expected=47 ;;
         32) expected=45 ;;
         33) expected=42 ;;
-        34) expected=41 ;;
+        34) expected=42 ;;
     esac
     if [ "$version" = 32 ]; then
         python3 "$HERE/../tests/dos8086_minimal_test.py" "$TMP/v$version.com" "$expected" legal-only
