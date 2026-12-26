@@ -1,12 +1,13 @@
 # Othello / Reversi
 
-Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate is **47 bytes** (v30; requires ES=DS and DF=0; v24 was 54 bytes), while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. None is a complete interactive game or a Guinness-recognized record.
+Status: readable reference engine plus independently tested size candidates. The original Linux text-protocol selector measured 1,000 bytes. The smallest verified standalone DOS COM candidate with an explicit NO_MOVE result is **47 bytes** (v30; requires ES=DS and DF=0; v24 was 54 bytes). A separate **45-byte v32 fast path** is available when the caller guarantees at least one legal move, while the smallest candidate retaining explicit PASS-versus-END reporting is **115 bytes** (v2). Separate caller-prepared payloads are 52 bytes (v18) and 48 bytes (v19); they are not standalone COM programs. The corrected v20 caller-prepared payload is 49 bytes; v22 (56 bytes) failed a multi-disc ray test and v23 (57 bytes) fixes that scan logic. None is a complete interactive game or a Guinness-recognized record.
 
 ## Minimum-size candidates
 
 | Candidate | Bytes | Contract | SHA-256 |
 |---|---:|---|---|
 | DOS 8086 COM v30 | **47** | Standalone COM; ES=DS, DF=0; same 10×10 mailbox contract; flag-directed loop | `25ca71f0264309ead566b00476f8fc5917eff90e8473d098d37c6f993a80052b` |
+| DOS 8086 COM v32 | **45** | Caller guarantees at least one legal move; no NO_MOVE result; same 10×10 mailbox, ES=DS, DF=0 | `86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e` |
 | DOS 8086 COM v31 | 47 | Same-size alternative; TEST-based opponent check | `b66fc975e6f59d559e6ffa8c96dfd50b3f25b4e035c9a33e4d88a4d2f96819cc` |
 | DOS 8086 COM v29 | 49 | Standalone COM; ES=DS, DF=0; 10×10 signed mailbox; DI points one byte past the move; 1064h = NO_MOVE | `856ac4a9e0605e3cbcaf9774edeb068b00a271457c785f32e6c7a7e6ea2252a4` |
 | DOS 8086 COM v28 | 50 | Standalone COM; same 8086 mailbox contract; direct memory comparisons | `65e81c08d4bbd150f0700f47d32ecbf09ca32f70365f07aa86e8a3a2576b86e6` |
@@ -59,3 +60,18 @@ This repository does not claim an official Guinness record. See [the binary prot
 
 
 The v30 47-byte image is the current verified standalone DOS COM minimum in this experiment series; v24 remains the 54-byte baseline. Default and NASM `-Ox` builds are byte-identical and both pass 737 deterministic game positions plus 19 directional-ray cases. v30 retains the same caller contract as v24 and removes an unconditional direction-loop jump through flag-directed control flow.
+
+
+## 45-byte v32 fast path — legal move guaranteed
+
+v32 removes the 2-byte branch that exits when the whole mailbox contains no empty cell. This is valid only when the caller has already established that the current side has at least one legal move. The program still scans empty cells in row-major order and returns the first legal square in DI.
+
+- Source: `dos8086/othello_movegen_v32.asm`.
+- Size: **45 bytes**; SHA-256: `86a850d854be055aa6ab13d91fa5fbae8c0bafbf97c2d526b988a7ea880ff14e`.
+- Same 8086 instruction set and normalized 10×10 mailbox representation as v30.
+- Precondition: ES=DS, DF=0, and at least one legal move exists in the supplied position.
+- Result: DI points one byte past the first legal square. If no legal move exists, the result is undefined; do not use v32 to detect PASS or END.
+- Verification: 720 seeded game positions where a legal move exists, plus 19 directional/ray-length cases. NASM default and `-Ox` outputs are identical.
+- GitHub Actions: [v24–v32 comparison](https://github.com/yh192168/MINI-PROGRAMS/actions/runs/51949423962).
+
+v30 remains the smallest verified profile that also reports NO_MOVE (47 bytes). v32 is listed separately and is not a like-for-like replacement.
